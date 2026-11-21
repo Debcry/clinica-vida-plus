@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clínica Vida+ | Prontuário, Consultas, Laboratório e Controle</title>
+    <style>
+        :root {
+            --primary: #0d9488;
+            --primary-dark: #0f766e;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --danger: #dc2626;
+            --warning: #d97706;
+            --success: #16a34a;
+            --info: #0284c7;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        html { scroll-behavior: smooth; }
+        body { background-color: var(--bg); color: var(--text); padding: 1.5rem 1rem 3rem; }
+        .container { max-width: 1180px; margin: 0 auto; }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 1.75rem 2rem;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        header h1 { font-size: 1.85rem; margin-bottom: 0.25rem; }
+        header p { opacity: 0.92; font-size: 0.95rem; }
+
+        nav.menu {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.75rem 1rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        nav.menu a {
+            text-decoration: none;
+            color: var(--text);
+            font-weight: 600;
+            font-size: 0.86rem;
+            padding: 0.48rem 0.8rem;
+            border-radius: 6px;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            transition: 0.2s;
+        }
+        nav.menu a:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .alert { padding: 0.9rem 1.2rem; border-radius: 8px; margin-bottom: 1.25rem; font-weight: 500; }
+        .alert.sucesso { background-color: #dcfce7; color: #166534; border: 1px solid #86efac; }
+        .alert.erro { background-color: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+
+        .section-title {
+            font-size: 1.02rem;
+            color: var(--primary-dark);
+            margin-bottom: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 0.9rem;
+            margin-bottom: 1.5rem;
+        }
+        .stat-card {
+            background: var(--card);
+            padding: 1.05rem;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            border-top: 4px solid var(--primary);
+        }
+        .stat-card span { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 0.3rem; }
+        .stat-card strong { font-size: 1.3rem; color: var(--text); }
+        .stat-card small { display: block; margin-top: 0.2rem; color: var(--muted); font-size: 0.78rem; }
+
+        .card {
+            background: var(--card);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            margin-bottom: 1.5rem;
+        }
+        .card h2 { font-size: 1.2rem; margin-bottom: 0.35rem; }
+        .card p.subtitle { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.1rem; }
+
+        .form-grid-3 { display: grid; grid-template-columns: 2fr 1fr 1.5fr; gap: 0.75rem; margin-bottom: 0.85rem; }
+        .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.85rem; }
+        .form-grid-4 { display: grid; grid-template-columns: 1.6fr 1.4fr 1fr 0.9fr auto; gap: 0.75rem; align-items: end; }
+        .form-grid-lab { display: grid; grid-template-columns: 1.6fr 1.6fr 1fr auto; gap: 0.75rem; align-items: end; }
+        @media (max-width: 850px) { .form-grid-3, .form-grid-2, .form-grid-4, .form-grid-lab { grid-template-columns: 1fr; } }
+
+        .form-group { margin-bottom: 0.65rem; }
+        .form-group label { display: block; font-size: 0.84rem; font-weight: 600; margin-bottom: 0.3rem; color: var(--muted); }
+
+        input[type="text"], input[type="number"], input[type="date"], input[type="time"], select, textarea {
+            width: 100%;
+            padding: 0.62rem 0.8rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.92rem;
+            background: white;
+        }
+        textarea { min-height: 76px; resize: vertical; }
+
+        button, .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.65rem 1.15rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.92rem;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+        button:hover, .btn:hover { background-color: var(--primary-dark); }
+        .btn-secondary { background-color: #64748b; }
+        .btn-info { background-color: var(--info); padding: 0.4rem 0.75rem; font-size: 0.82rem; }
+        .btn-warning { background-color: var(--warning); padding: 0.4rem 0.7rem; font-size: 0.82rem; }
+        .btn-danger { background-color: var(--danger); padding: 0.4rem 0.7rem; font-size: 0.82rem; }
+
+        .badge {
+            display: inline-block;
+            padding: 0.22rem 0.55rem;
+            border-radius: 999px;
+            font-size: 0.76rem;
+            font-weight: 700;
+        }
+        .badge.agendada, .badge.concluido { background: #dcfce7; color: #166534; }
+        .badge.cancelada { background: #fee2e2; color: #991b1b; }
+        .badge.pendente, .badge.analise { background: #fef3c7; color: #92400e; }
+        .badge.especialidade { background: #ccfbf1; color: #0f766e; }
+        .badge.urgencia { background: #fef3c7; color: #92400e; }
+        .badge.emergencia { background: #fee2e2; color: #991b1b; }
+        .badge.rotina { background: #e0f2fe; color: #075985; }
+        .badge.samu { background: #dc2626; color: #ffffff; }
+
+        .search-bar { display: flex; gap: 0.6rem; margin-bottom: 1rem; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { text-align: left; padding: 0.75rem; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+        th { background-color: #f8fafc; color: var(--muted); font-size: 0.8rem; text-transform: uppercase; }
+        .empty-state { text-align: center; padding: 1.75rem; color: var(--muted); }
+
+        .patient-card {
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1.15rem;
+            margin-bottom: 1rem;
+            background: #f8fafc;
+        }
+        .patient-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.75rem;
+            padding-bottom: 0.65rem;
+            border-bottom: 1px solid var(--border);
+        }
+        .patient-meta {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 0.65rem;
+            font-size: 0.88rem;
+            margin-bottom: 0.85rem;
+        }
+        .patient-meta div {
+            background: white;
+            padding: 0.6rem 0.75rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            white-space: pre-line;
+        }
+        .quick-add-box {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 0.85rem;
+            padding: 0.75rem;
+            background: #eef2ff;
+            border: 1px solid #c7d2fe;
+            border-radius: 8px;
+        }
+        .quick-add-box input { flex: 1; min-width: 240px; }
+
+        details summary {
+            cursor: pointer;
+            font-weight: 700;
+            color: var(--primary-dark);
+            font-size: 0.88rem;
+            margin-bottom: 0.65rem;
+        }
+
+        .access-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+        @media (max-width: 768px) { .access-grid { grid-template-columns: 1fr; } }
+        .checkbox-list { display: flex; flex-direction: column; gap: 0.65rem; margin: 1rem 0; }
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            padding: 0.65rem 0.85rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: #f8fafc;
+            cursor: pointer;
+            font-size: 0.92rem;
+        }
+        .checkbox-item input { width: 18px; height: 18px; accent-color: var(--primary); }
+        .rules-box {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem;
+            font-size: 0.88rem;
+            line-height: 1.55;
+        }
+        .rules-box code {
+            background: #e2e8f0;
+            padding: 0.15rem 0.4rem;
+            border-radius: 4px;
+            font-weight: 700;
+            color: var(--primary-dark);
+        }
+        .result-banner { margin-top: 1.25rem; padding: 1.15rem; border-radius: 10px; border: 2px solid; }
+        .result-banner.liberado { background: #dcfce7; border-color: var(--success); color: #14532d; }
+        .result-banner.negado { background: #fee2e2; border-color: var(--danger); color: #7f1d1d; }
+        .result-banner ul { margin-top: 0.5rem; padding-left: 1.25rem; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>=== SISTEMA CLÍNICA VIDA+ ===</h1>
+            <p>Pacientes, Consultas, Especialidades, Laboratório, Pendências, Risco Cirúrgico, Evolução e SAMU</p>
+        </header>
+
+        <nav class="menu">
+            <a href="#estatisticas">Estatísticas</a>
+            <a href="#cadastrar">1. Cadastrar Paciente</a>
+            <a href="#agendar">2. Consultas &amp; Especialidades</a>
+            <a href="#listar">3. Fichas &amp; Histórico</a>
+            <a href="#laboratorio">4. Laboratório</a>
+            <a href="#controle-acesso">5. Controle de Acesso</a>
+        </nav>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- ESTATÍSTICAS -->
+        <div id="estatisticas" class="section-title">Painel de Indicadores e Estatísticas</div>
+        <section class="stats-grid">
+            <div class="stat-card">
+                <span>Total de Pacientes</span>
+                <strong>{{ estatisticas.total }}</strong>
+            </div>
+            <div class="stat-card">
+                <span>Consultas Ativas</span>
+                <strong>{{ estatisticas.consultas_ativas }}</strong>
+            </div>
+            <div class="stat-card">
+                <span>Exames Lab. Pendentes</span>
+                <strong>{{ estatisticas.lab_pendentes }}</strong>
+            </div>
+            <div class="stat-card">
+                <span>Idade Média</span>
+                <strong>{{ estatisticas.media_idade }} anos</strong>
+            </div>
+            <div class="stat-card">
+                <span>Pendência de Exame</span>
+                <strong>{{ estatisticas.pendentes_exame }}</strong>
+            </div>
+            <div class="stat-card">
+                <span>Retorno Pendente</span>
+                <strong>{{ estatisticas.pendentes_retorno }}</strong>
+            </div>
+            <div class="stat-card">
+                <span>Urgência / Emergência</span>
+                <strong>{{ estatisticas.urgencias_emergencias }}</strong>
+            </div>
+            <div class="stat-card">
+                <span>SAMU Acionado</span>
+                <strong>{{ estatisticas.samu_acionados }}</strong>
+            </div>
+            <div class="stat-card">
+                <span>Mais Novo / Mais Velho</span>
+                {% if estatisticas.mais_novo and estatisticas.mais_velho %}
+                    <strong>{{ estatisticas.mais_novo.idade }}a / {{ estatisticas.mais_velho.idade }}a</strong>
+                    <small>{{ estatisticas.mais_novo.nome }} | {{ estatisticas.mais_velho.nome }}</small>
+                {% else %}
+                    <strong>-</strong>
+                {% endif %}
+            </div>
+        </section>
+
+        <!-- 1. CADASTRO DE PACIENTE -->
+        <section id="cadastrar" class="card">
+            <h2>1. Cadastrar Paciente</h2>
+            <p class="subtitle">Cadastre um novo paciente com dados clínicos, pendências, risco cirúrgico, evolução e SAMU.</p>
+
+            <form action="{{ url_for('cadastrar') }}" method="POST">
+                <div class="form-grid-3">
+                    <div class="form-group">
+                        <label for="nome">Nome do Paciente</label>
+                        <input type="text" id="nome" name="nome" placeholder="Ex: Tales Almeida" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="idade">Idade</label>
+                        <input type="number" id="idade" name="idade" min="0" max="130" placeholder="Ex: 34" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="telefone">Telefone</label>
+                        <input type="text" id="telefone" name="telefone" placeholder="Ex: (31) 98811-2233" required>
+                    </div>
+                </div>
+
+                <div class="form-grid-3">
+                    <div class="form-group">
+                        <label for="exame_pendente">Exame Pendente</label>
+                        <input type="text" id="exame_pendente" name="exame_pendente" placeholder="Ex: Hemograma Completo ou Nenhum">
+                    </div>
+                    <div class="form-group">
+                        <label for="consulta_retorno">Consulta de Retorno</label>
+                        <input type="text" id="consulta_retorno" name="consulta_retorno" placeholder="Ex: Retorno em 15 dias ou Sem retorno pendente">
+                    </div>
+                    <div class="form-group">
+                        <label for="risco_cirurgico">Risco Cirúrgico</label>
+                        <select id="risco_cirurgico" name="risco_cirurgico">
+                            {% for r in riscos_cirurgicos %}
+                                <option value="{{ r }}">{{ r }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-grid-3">
+                    <div class="form-group">
+                        <label for="classificacao_atendimento">Tipo de Caso (Rotina / Urgência / Emergência)</label>
+                        <select id="classificacao_atendimento" name="classificacao_atendimento">
+                            {% for c in classificacoes_atendimento %}
+                                <option value="{{ c }}">{{ c }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="evolucao">Evolução do Paciente</label>
+                        <select id="evolucao" name="evolucao">
+                            {% for ev in evolucoes_paciente %}
+                                <option value="{{ ev }}">{{ ev }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="samu_status">Acionamento do SAMU</label>
+                        <select id="samu_status" name="samu_status">
+                            <option value="Não acionado">Não acionado</option>
+                            <option value="SAMU Acionado">SAMU Acionado</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label for="cirurgias">Cirurgias Realizadas</label>
+                        <input type="text" id="cirurgias" name="cirurgias" placeholder="Ex: Apendicectomia (2017) ou Nenhuma cirurgia registrada">
+                    </div>
+                    <div class="form-group">
+                        <label for="samu_detalhes">Observações / Horário do SAMU</label>
+                        <input type="text" id="samu_detalhes" name="samu_detalhes" placeholder="Ex: Acionado às 13:10 - suporte avançado">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="historico_saude">Histórico de Saúde Inicial</label>
+                    <textarea id="historico_saude" name="historico_saude" placeholder="Informe o histórico clínico inicial do paciente..."></textarea>
+                </div>
+
+                <button type="submit">Cadastrar Paciente</button>
+            </form>
+        </section>
+
+        <!-- 2. AGENDAR E CANCELAR CONSULTAS COM ESPECIALIDADES MÉDICAS -->
+        <section id="agendar" class="card">
+            <h2>2. Agendamento de Consultas &amp; Especialidades Médicas</h2>
+            <p class="subtitle">Escolha o paciente, a especialidade médica, data e horário.</p>
+
+            {% if todos_pacientes %}
+                <form action="{{ url_for('agendar') }}#agendar" method="POST" class="form-grid-4" style="margin-bottom: 1.5rem;">
+                    <div class="form-group">
+                        <label for="paciente_id">Paciente</label>
+                        <select id="paciente_id" name="paciente_id" required>
+                            <option value="">Selecione o paciente...</option>
+                            {% for p in todos_pacientes %}
+                                <option value="{{ p.id }}">{{ p.nome }} ({{ p.telefone }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="especialidade">Especialidade Médica</label>
+                        <select id="especialidade" name="especialidade" required>
+                            {% for esp in especialidades %}
+                                <option value="{{ esp }}">{{ esp }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="data_consulta">Data</label>
+                        <input type="date" id="data_consulta" name="data_consulta" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="horario">Horário</label>
+                        <input type="time" id="horario" name="horario" required>
+                    </div>
+                    <button type="submit">Agendar</button>
+                </form>
+            {% else %}
+                <div class="alert erro">Cadastre ao menos um paciente acima para agendar consultas.</div>
+            {% endif %}
+
+            {% if consultas %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Paciente</th>
+                            <th>Especialidade</th>
+                            <th>Data</th>
+                            <th>Horário</th>
+                            <th>Status</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in consultas %}
+                            <tr>
+                                <td>#{{ c.id }}</td>
+                                <td>{{ c.paciente_nome }}</td>
+                                <td><span class="badge especialidade">{{ c.especialidade }}</span></td>
+                                <td>{{ c.data_consulta }}</td>
+                                <td>{{ c.horario }}</td>
+                                <td>
+                                    <span class="badge {{ 'agendada' if c.status == 'Agendada' else 'cancelada' }}">
+                                        {{ c.status }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if c.status == 'Agendada' %}
+                                        <form action="{{ url_for('cancelar_consulta', id=c.id) }}#agendar" method="POST" style="display:inline;">
+                                            <button type="submit" class="btn-warning" onclick="return confirm('Deseja cancelar esta consulta?');">Cancelar</button>
+                                        </form>
+                                    {% endif %}
+                                    <form action="{{ url_for('excluir_consulta', id=c.id) }}#agendar" method="POST" style="display:inline;">
+                                        <button type="submit" class="btn-danger" onclick="return confirm('Excluir este registro de consulta?');">Excluir</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <div class="empty-state">Nenhuma consulta agendada até o momento.</div>
+            {% endif %}
+        </section>
+
+        <!-- 3. BUSCAR, LISTAR, INCLUIR INFORMAÇÕES E HISTÓRICO -->
+        <section id="listar" class="card">
+            <h2>3. Buscar, Listar, Incluir Informações e Histórico de Saúde</h2>
+            <p class="subtitle">Consulte pacientes, pendências de exame/retorno, risco cirúrgico, cirurgias, evolução, SAMU e histórico de saúde.</p>
+
+            <form action="{{ url_for('index') }}#listar" method="GET" class="search-bar">
+                <input type="text" name="busca" value="{{ busca }}" placeholder="Buscar por nome, exame pendente, histórico, evolução ou urgência/emergência...">
+                <button type="submit">Buscar</button>
+                {% if busca %}
+                    <a href="{{ url_for('index') }}#listar" class="btn btn-secondary">Limpar Filtro</a>
+                {% endif %}
+            </form>
+
+            {% if pacientes %}
+                {% for p in pacientes %}
+                    <div class="patient-card">
+                        <div class="patient-header">
+                            <div>
+                                <strong>#{{ p.id }} — {{ p.nome }}</strong> ({{ p.idade }} anos | Tel: {{ p.telefone }})
+                            </div>
+                            <div style="display:flex; gap:0.4rem; flex-wrap:wrap; align-items:center;">
+                                {% if p.classificacao_atendimento == 'Emergência' %}
+                                    <span class="badge emergencia">EMERGÊNCIA</span>
+                                {% elif p.classificacao_atendimento == 'Urgência' %}
+                                    <span class="badge urgencia">URGÊNCIA</span>
+                                {% else %}
+                                    <span class="badge rotina">Eletivo / Rotina</span>
+                                {% endif %}
+
+                                <span class="badge especialidade">Evolução: {{ p.evolucao }}</span>
+
+                                {% if p.samu_status == 'SAMU Acionado' %}
+                                    <span class="badge samu">SAMU ACIONADO</span>
+                                {% endif %}
+
+                                <form action="{{ url_for('excluir', id=p.id) }}" method="POST" style="display:inline;">
+                                    <button type="submit" class="btn-danger" onclick="return confirm('Remover paciente e registros vinculados?');">Excluir</button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <div class="patient-meta">
+                            <div><strong>Exame Pendente:</strong><br>{{ p.exame_pendente }}</div>
+                            <div><strong>Consulta de Retorno:</strong><br>{{ p.consulta_retorno }}</div>
+                            <div><strong>Risco Cirúrgico:</strong><br>{{ p.risco_cirurgico }}</div>
+                            <div><strong>Cirurgias:</strong><br>{{ p.cirurgias }}</div>
+                            <div><strong>SAMU:</strong><br>{{ p.samu_status }}{% if p.samu_detalhes %} — {{ p.samu_detalhes }}{% endif %}</div>
+                            <div><strong>Histórico de Saúde:</strong><br>{{ p.historico_saude }}</div>
+                        </div>
+
+                        <form action="{{ url_for('adicionar_historico', id=p.id) }}#listar" method="POST" class="quick-add-box">
+                            <input type="text" name="texto_historico" placeholder="Adicionar novo registro ao histórico de saúde...">
+                            <button type="submit" class="btn-info">+ Adicionar Registro ao Histórico</button>
+                        </form>
+
+                        <details>
+                            <summary>Incluir / Editar Informações da Ficha, Evolução ou SAMU</summary>
+                            <form action="{{ url_for('atualizar_ficha', id=p.id) }}#listar" method="POST">
+                                <div class="form-grid-3">
+                                    <div class="form-group">
+                                        <label>Exame Pendente</label>
+                                        <input type="text" name="exame_pendente" value="{{ p.exame_pendente }}">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Consulta de Retorno</label>
+                                        <input type="text" name="consulta_retorno" value="{{ p.consulta_retorno }}">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Risco Cirúrgico</label>
+                                        <select name="risco_cirurgico">
+                                            {% for r in riscos_cirurgicos %}
+                                                <option value="{{ r }}" {% if p.risco_cirurgico == r %}selected{% endif %}>{{ r }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="form-grid-3">
+                                    <div class="form-group">
+                                        <label>Tipo de Caso</label>
+                                        <select name="classificacao_atendimento">
+                                            {% for c in classificacoes_atendimento %}
+                                                <option value="{{ c }}" {% if p.classificacao_atendimento == c %}selected{% endif %}>{{ c }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Evolução do Paciente</label>
+                                        <select name="evolucao">
+                                            {% for ev in evolucoes_paciente %}
+                                                <option value="{{ ev }}" {% if p.evolucao == ev %}selected{% endif %}>{{ ev }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>SAMU</label>
+                                        <select name="samu_status">
+                                            <option value="Não acionado" {% if p.samu_status == 'Não acionado' %}selected{% endif %}>Não acionado</option>
+                                            <option value="SAMU Acionado" {% if p.samu_status == 'SAMU Acionado' %}selected{% endif %}>SAMU Acionado</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="form-grid-2">
+                                    <div class="form-group">
+                                        <label>Cirurgias</label>
+                                        <input type="text" name="cirurgias" value="{{ p.cirurgias }}">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Detalhes / Horário do SAMU</label>
+                                        <input type="text" name="samu_detalhes" value="{{ p.samu_detalhes }}">
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label>Incluir Nova Linha ao Histórico de Saúde</label>
+                                    <input type="text" name="novo_registro_historico" placeholder="Ex: Reavaliação clínica realizada com boa tolerância.">
+                                </div>
+
+                                <div class="form-group">
+                                    <label>Histórico de Saúde (editável)</label>
+                                    <textarea name="historico_saude">{{ p.historico_saude }}</textarea>
+                                </div>
+
+                                <button type="submit">Salvar Informações do Paciente</button>
+                            </form>
+                        </details>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state">Nenhum paciente encontrado.</div>
+            {% endif %}
+        </section>
+
+        <!-- 4. LABORATÓRIO -->
+        <section id="laboratorio" class="card">
+            <h2>4. Laboratório de Análises e Exames</h2>
+            <p class="subtitle">Solicite exames laboratoriais para os pacientes e atualize o status e o resultado.</p>
+
+            {% if todos_pacientes %}
+                <form action="{{ url_for('solicitar_exame_lab') }}#laboratorio" method="POST" class="form-grid-lab" style="margin-bottom: 1.5rem;">
+                    <div class="form-group">
+                        <label for="lab_paciente_id">Paciente</label>
+                        <select id="lab_paciente_id" name="paciente_id" required>
+                            <option value="">Selecione o paciente...</option>
+                            {% for p in todos_pacientes %}
+                                <option value="{{ p.id }}">{{ p.nome }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="lab_tipo_exame">Exame Laboratorial</label>
+                        <select id="lab_tipo_exame" name="tipo_exame" required>
+                            {% for ex in exames_lab_padrao %}
+                                <option value="{{ ex }}">{{ ex }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="lab_data">Data da Solicitação</label>
+                        <input type="date" id="lab_data" name="data_solicitacao">
+                    </div>
+                    <button type="submit">Solicitar Exame</button>
+                </form>
+            {% endif %}
+
+            {% if exames_lab %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Paciente</th>
+                            <th>Exame</th>
+                            <th>Data</th>
+                            <th>Status</th>
+                            <th>Resultado / Laudo</th>
+                            <th>Atualizar</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for e in exames_lab %}
+                            <tr>
+                                <td>#{{ e.id }}</td>
+                                <td><strong>{{ e.paciente_nome }}</strong></td>
+                                <td>{{ e.tipo_exame }}</td>
+                                <td>{{ e.data_solicitacao }}</td>
+                                <td>
+                                    <span class="badge {{ 'concluido' if e.status == 'Concluído' else ('analise' if e.status == 'Em análise' else 'pendente') }}">
+                                        {{ e.status }}
+                                    </span>
+                                </td>
+                                <td>{{ e.resultado }}</td>
+                                <td>
+                                    <form action="{{ url_for('atualizar_exame_lab', id=e.id) }}#laboratorio" method="POST" style="display:flex; gap:0.35rem; flex-wrap:wrap; align-items:center;">
+                                        <select name="status" style="width:auto; padding:0.35rem 0.5rem; font-size:0.82rem;">
+                                            <option value="Pendente" {% if e.status == 'Pendente' %}selected{% endif %}>Pendente</option>
+                                            <option value="Em análise" {% if e.status == 'Em análise' %}selected{% endif %}>Em análise</option>
+                                            <option value="Concluído" {% if e.status == 'Concluído' %}selected{% endif %}>Concluído</option>
+                                        </select>
+                                        <input type="text" name="resultado" value="{{ e.resultado }}" style="width:180px; padding:0.35rem 0.5rem; font-size:0.82rem;">
+                                        <button type="submit" style="padding:0.35rem 0.65rem; font-size:0.82rem;">Salvar</button>
+                                    </form>
+                                    <form action="{{ url_for('excluir_exame_lab', id=e.id) }}#laboratorio" method="POST" style="display:inline; margin-top:0.25rem;">
+                                        <button type="submit" class="btn-danger" onclick="return confirm('Excluir exame laboratorial?');">Excluir</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <div class="empty-state">Nenhum exame laboratorial registrado.</div>
+            {% endif %}
+        </section>
+
+        <!-- 5. CONTROLE DE ACESSO AUTOMÁTICO -->
+        <div id="controle-acesso" class="section-title">Passo 3 — Controle de Acesso Automático</div>
+        <section class="card">
+            <h2>5. Verificação de Liberação de Atendimento</h2>
+            <p class="subtitle">Selecione o tipo de atendimento e marque as condições verdadeiras (V) para validar o acesso.</p>
+
+            <div class="access-grid">
+                <form action="{{ url_for('verificar_acesso') }}#controle-acesso" method="POST">
+                    <div class="form-group">
+                        <label for="tipo_atendimento">Modalidade de Atendimento</label>
+                        <select id="tipo_atendimento" name="tipo_atendimento">
+                            <option value="normal" {% if resultado_acesso and resultado_acesso.tipo == 'Consulta Normal' %}selected{% endif %}>
+                                Consulta Normal
+                            </option>
+                            <option value="emergencia" {% if resultado_acesso and resultado_acesso.tipo == 'Emergência' %}selected{% endif %}>
+                                Emergência
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="checkbox-list">
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="var_a" {% if resultado_acesso and resultado_acesso.variaveis.A %}checked{% endif %}>
+                            <span><strong>A:</strong> Paciente tem agendamento marcado</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="var_b" {% if resultado_acesso and resultado_acesso.variaveis.B %}checked{% endif %}>
+                            <span><strong>B:</strong> Paciente está com documentos em dia (RG/CPF válidos)</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="var_c" {% if resultado_acesso and resultado_acesso.variaveis.C %}checked{% endif %}>
+                            <span><strong>C:</strong> Há médico disponível no horário</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="var_d" {% if resultado_acesso and resultado_acesso.variaveis.D %}checked{% endif %}>
+                            <span><strong>D:</strong> Paciente está em dia com pagamentos anteriores</span>
+                        </label>
+                    </div>
+
+                    <button type="submit">Verificar Liberação de Atendimento</button>
+                </form>
+
+                <div class="rules-box">
+                    <strong>Regras Lógicas do Sistema:</strong><br><br>
+                    <strong>1. Consulta Normal:</strong><br>
+                    Liberada SE: <code>(A ∧ B ∧ C) ∨ (B ∧ C ∧ D)</code><br>
+                    <em>(Agendamento E Documentos E Médico) OU (Documentos E Médico E Pagamentos em dia)</em>
+                    <br><br>
+                    <strong>2. Emergência:</strong><br>
+                    Liberada SE: <code>C ∧ (B ∨ D)</code><br>
+                    <em>(Médico disponível) E (Documentos em dia OU Pagamentos em dia)</em>
+                </div>
+            </div>
+
+            {% if resultado_acesso %}
+                <div class="result-banner {{ 'liberado' if resultado_acesso.liberado else 'negado' }}">
+                    <h3>
+                        {% if resultado_acesso.liberado %}
+                            ✅ ATENDIMENTO LIBERADO ({{ resultado_acesso.tipo }})
+                        {% else %}
+                            ❌ ATENDIMENTO NEGADO ({{ resultado_acesso.tipo }})
+                        {% endif %}
+                    </h3>
+                    <p>
+                        Expressão avaliada: <strong>{{ resultado_acesso.expressao }}</strong> |
+                        Entradas: A={{ 'V' if resultado_acesso.variaveis.A else 'F' }},
+                        B={{ 'V' if resultado_acesso.variaveis.B else 'F' }},
+                        C={{ 'V' if resultado_acesso.variaveis.C else 'F' }},
+                        D={{ 'V' if resultado_acesso.variaveis.D else 'F' }}
+                    </p>
+                    {% if not resultado_acesso.liberado and resultado_acesso.motivos %}
+                        <ul>
+                            {% for motivo in resultado_acesso.motivos %}
+                                <li>{{ motivo }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </section>
+    </div>
+</body>
+</html>
