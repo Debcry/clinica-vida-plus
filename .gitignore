@@ -1,3 +1,7 @@
 __pycache__/
-*.pyc
-*.db
+*.py[cod]
+.venv/
+venv/
+.env
+*.bak
+*_backup.db

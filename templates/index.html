@@ -3,785 +3,780 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Clínica Vida+ | Prontuário, Consultas, Laboratório e Controle</title>
+    <title>Clínica Vida+ | Prontuário, Consultas e Gestão</title>
     <style>
         :root {
-            --primary: #0d9488;
-            --primary-dark: #0f766e;
-            --bg: #f1f5f9;
-            --card: #ffffff;
-            --text: #1e293b;
-            --muted: #64748b;
-            --border: #e2e8f0;
+            --teal-dark: #00695c;
+            --teal-main: #00897b;
+            --teal-light: #e0f2f1;
+            --bg-page: #eef3f5;
+            --card-bg: #ffffff;
+            --text-dark: #0f172a;
+            --text-muted: #475569;
+            --border-color: #cbd5e1;
             --danger: #dc2626;
-            --warning: #d97706;
-            --success: #16a34a;
-            --info: #0284c7;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        html { scroll-behavior: smooth; }
-        body { background-color: var(--bg); color: var(--text); padding: 1.5rem 1rem 3rem; }
-        .container { max-width: 1180px; margin: 0 auto; }
-
-        header {
-            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-            color: white;
-            padding: 1.75rem 2rem;
+        html, body { width: 100%; min-height: 100vh; background-color: var(--bg-page); color: var(--text-dark); }
+        .container { width: 100%; max-width: 100%; padding: 16px 24px 32px 24px; }
+        .header-banner {
+            background: linear-gradient(135deg, var(--teal-dark), var(--teal-main));
+            color: #ffffff;
+            padding: 22px 28px;
             border-radius: 12px;
-            margin-bottom: 1rem;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-        }
-        header h1 { font-size: 1.85rem; margin-bottom: 0.25rem; }
-        header p { opacity: 0.92; font-size: 0.95rem; }
-
-        nav.menu {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 0.75rem 1rem;
-            margin-bottom: 1.5rem;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.5rem;
-        }
-        nav.menu a {
-            text-decoration: none;
-            color: var(--text);
-            font-weight: 600;
-            font-size: 0.86rem;
-            padding: 0.48rem 0.8rem;
-            border-radius: 6px;
-            background: #f8fafc;
-            border: 1px solid var(--border);
-            transition: 0.2s;
-        }
-        nav.menu a:hover {
-            background: var(--primary);
-            color: white;
-            border-color: var(--primary);
-        }
-
-        .alert { padding: 0.9rem 1.2rem; border-radius: 8px; margin-bottom: 1.25rem; font-weight: 500; }
-        .alert.sucesso { background-color: #dcfce7; color: #166534; border: 1px solid #86efac; }
-        .alert.erro { background-color: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
-
-        .section-title {
-            font-size: 1.02rem;
-            color: var(--primary-dark);
-            margin-bottom: 0.75rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.03em;
-        }
-
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-            gap: 0.9rem;
-            margin-bottom: 1.5rem;
-        }
-        .stat-card {
-            background: var(--card);
-            padding: 1.05rem;
-            border-radius: 10px;
-            border: 1px solid var(--border);
-            border-top: 4px solid var(--primary);
-        }
-        .stat-card span { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 0.3rem; }
-        .stat-card strong { font-size: 1.3rem; color: var(--text); }
-        .stat-card small { display: block; margin-top: 0.2rem; color: var(--muted); font-size: 0.78rem; }
-
-        .card {
-            background: var(--card);
-            padding: 1.5rem;
-            border-radius: 12px;
-            border: 1px solid var(--border);
-            margin-bottom: 1.5rem;
-        }
-        .card h2 { font-size: 1.2rem; margin-bottom: 0.35rem; }
-        .card p.subtitle { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.1rem; }
-
-        .form-grid-3 { display: grid; grid-template-columns: 2fr 1fr 1.5fr; gap: 0.75rem; margin-bottom: 0.85rem; }
-        .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.85rem; }
-        .form-grid-4 { display: grid; grid-template-columns: 1.6fr 1.4fr 1fr 0.9fr auto; gap: 0.75rem; align-items: end; }
-        .form-grid-lab { display: grid; grid-template-columns: 1.6fr 1.6fr 1fr auto; gap: 0.75rem; align-items: end; }
-        @media (max-width: 850px) { .form-grid-3, .form-grid-2, .form-grid-4, .form-grid-lab { grid-template-columns: 1fr; } }
-
-        .form-group { margin-bottom: 0.65rem; }
-        .form-group label { display: block; font-size: 0.84rem; font-weight: 600; margin-bottom: 0.3rem; color: var(--muted); }
-
-        input[type="text"], input[type="number"], input[type="date"], input[type="time"], select, textarea {
-            width: 100%;
-            padding: 0.62rem 0.8rem;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            font-size: 0.92rem;
-            background: white;
-        }
-        textarea { min-height: 76px; resize: vertical; }
-
-        button, .btn {
-            background-color: var(--primary);
-            color: white;
-            border: none;
-            padding: 0.65rem 1.15rem;
-            border-radius: 8px;
-            font-weight: 600;
-            cursor: pointer;
-            font-size: 0.92rem;
-            text-decoration: none;
-            display: inline-block;
-            text-align: center;
-        }
-        button:hover, .btn:hover { background-color: var(--primary-dark); }
-        .btn-secondary { background-color: #64748b; }
-        .btn-info { background-color: var(--info); padding: 0.4rem 0.75rem; font-size: 0.82rem; }
-        .btn-warning { background-color: var(--warning); padding: 0.4rem 0.7rem; font-size: 0.82rem; }
-        .btn-danger { background-color: var(--danger); padding: 0.4rem 0.7rem; font-size: 0.82rem; }
-
-        .badge {
-            display: inline-block;
-            padding: 0.22rem 0.55rem;
-            border-radius: 999px;
-            font-size: 0.76rem;
-            font-weight: 700;
-        }
-        .badge.agendada, .badge.concluido { background: #dcfce7; color: #166534; }
-        .badge.cancelada { background: #fee2e2; color: #991b1b; }
-        .badge.pendente, .badge.analise { background: #fef3c7; color: #92400e; }
-        .badge.especialidade { background: #ccfbf1; color: #0f766e; }
-        .badge.urgencia { background: #fef3c7; color: #92400e; }
-        .badge.emergencia { background: #fee2e2; color: #991b1b; }
-        .badge.rotina { background: #e0f2fe; color: #075985; }
-        .badge.samu { background: #dc2626; color: #ffffff; }
-
-        .search-bar { display: flex; gap: 0.6rem; margin-bottom: 1rem; }
-        table { width: 100%; border-collapse: collapse; }
-        th, td { text-align: left; padding: 0.75rem; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
-        th { background-color: #f8fafc; color: var(--muted); font-size: 0.8rem; text-transform: uppercase; }
-        .empty-state { text-align: center; padding: 1.75rem; color: var(--muted); }
-
-        .patient-card {
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 1.15rem;
-            margin-bottom: 1rem;
-            background: #f8fafc;
-        }
-        .patient-header {
+            box-shadow: 0 4px 14px rgba(0, 105, 92, 0.22);
+            margin-bottom: 16px;
             display: flex;
             flex-wrap: wrap;
             justify-content: space-between;
             align-items: center;
-            gap: 0.5rem;
-            margin-bottom: 0.75rem;
-            padding-bottom: 0.65rem;
-            border-bottom: 1px solid var(--border);
+            gap: 16px;
         }
-        .patient-meta {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-            gap: 0.65rem;
-            font-size: 0.88rem;
-            margin-bottom: 0.85rem;
-        }
-        .patient-meta div {
-            background: white;
-            padding: 0.6rem 0.75rem;
+        .header-info h1 { font-size: 1.7rem; letter-spacing: 0.5px; margin-bottom: 4px; }
+        .header-info p { font-size: 0.94rem; opacity: 0.94; }
+        .header-actions { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+        .live-clock {
+            background: rgba(255, 255, 255, 0.16);
+            padding: 9px 14px;
             border-radius: 8px;
-            border: 1px solid var(--border);
-            white-space: pre-line;
+            font-size: 0.88rem;
+            font-weight: 600;
+            border: 1px solid rgba(255, 255, 255, 0.25);
         }
-        .quick-add-box {
+        .btn-samu-hero {
+            background: linear-gradient(135deg, #ef4444, #b91c1c);
+            color: #ffffff;
+            border: 2px solid #fecaca;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-size: 0.96rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            animation: pulseSamu 2s infinite;
+        }
+        .btn-samu-hero:hover { background: linear-gradient(135deg, #dc2626, #991b1b); }
+        @keyframes pulseSamu {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { box-shadow: 0 0 0 12px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+        .nav-tabs {
+            background: var(--card-bg);
+            padding: 12px 18px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
             display: flex;
             flex-wrap: wrap;
-            gap: 0.5rem;
-            margin-bottom: 0.85rem;
-            padding: 0.75rem;
-            background: #eef2ff;
-            border: 1px solid #c7d2fe;
+            gap: 8px;
+            margin-bottom: 18px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+        }
+        .tab-btn {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            color: var(--text-dark);
+            padding: 10px 16px;
             border-radius: 8px;
-        }
-        .quick-add-box input { flex: 1; min-width: 240px; }
-
-        details summary {
             cursor: pointer;
-            font-weight: 700;
-            color: var(--primary-dark);
-            font-size: 0.88rem;
-            margin-bottom: 0.65rem;
+            font-size: 0.9rem;
+            font-weight: 600;
         }
-
-        .access-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
-        @media (max-width: 768px) { .access-grid { grid-template-columns: 1fr; } }
-        .checkbox-list { display: flex; flex-direction: column; gap: 0.65rem; margin: 1rem 0; }
+        .tab-btn:hover { border-color: var(--teal-main); color: var(--teal-dark); background: var(--teal-light); }
+        .tab-btn.active { background: var(--teal-dark); color: #ffffff; border-color: var(--teal-dark); }
+        .alert {
+            padding: 13px 18px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .alert.sucesso { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+        .alert.erro { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+        .alert.samu { background: #fef2f2; color: #991b1b; border: 2px solid #ef4444; }
+        .section-title {
+            color: var(--teal-dark);
+            font-size: 1.08rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+        .kpi-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid var(--border-color);
+            border-top: 5px solid var(--teal-main);
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.04);
+        }
+        .kpi-card.clickable { cursor: pointer; }
+        .kpi-card.clickable:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(0, 105, 92, 0.14); }
+        .kpi-card.danger-top { border-top-color: var(--danger); }
+        .kpi-label { font-size: 0.85rem; color: var(--text-muted); font-weight: 700; margin-bottom: 8px; }
+        .kpi-value { font-size: 1.95rem; font-weight: 800; color: var(--text-dark); }
+        .kpi-sub { font-size: 0.8rem; color: var(--text-muted); margin-top: 6px; font-weight: 500; }
+        .panel-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 24px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            margin-bottom: 20px;
+            width: 100%;
+        }
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
+        .form-group { display: flex; flex-direction: column; gap: 6px; }
+        .form-group.full { grid-column: 1 / -1; }
+        label { font-size: 0.86rem; font-weight: 700; color: var(--text-dark); }
+        input, select, textarea {
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.94rem;
+            background: #ffffff;
+            width: 100%;
+        }
+        .btn-primary {
+            background: var(--teal-dark);
+            color: #ffffff;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 0.94rem;
+            margin-top: 12px;
+        }
+        .btn-primary:hover { background: #004d40; }
+        .btn-danger { background: var(--danger); color: #ffffff; border: none; padding: 6px 11px; border-radius: 6px; cursor: pointer; font-size: 0.78rem; font-weight: 600; }
+        .btn-small { background: var(--teal-main); color: #ffffff; border: none; padding: 6px 11px; border-radius: 6px; cursor: pointer; font-size: 0.78rem; font-weight: 600; }
+        .btn-samu-mini { background: #dc2626; color: #ffffff; border: none; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 0.78rem; font-weight: 700; }
+        .filter-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; align-items: center; }
+        .filter-bar input { flex: 1; min-width: 260px; }
+        .filter-chip {
+            padding: 8px 14px;
+            border-radius: 999px;
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            color: var(--text-dark);
+        }
+        .filter-chip.active { background: var(--teal-dark); color: #ffffff; border-color: var(--teal-dark); }
+        .table-wrapper { width: 100%; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+        th, td { padding: 11px 10px; border-bottom: 1px solid #e2e8f0; text-align: left; vertical-align: middle; }
+        th { background: var(--teal-light); color: var(--teal-dark); font-weight: 700; white-space: nowrap; }
+        .badge { display: inline-block; padding: 4px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; border: none; }
+        .badge-toggle { cursor: pointer; }
+        .badge-sim { background: #fee2e2; color: #991b1b; }
+        .badge-nao { background: #e2e8f0; color: #475569; }
+        .badge-ativa { background: #dcfce7; color: #166534; }
+        .badge-pendente { background: #fef3c7; color: #92400e; }
+        .evolucao-preview { max-width: 300px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-muted); }
+        .acoes-cell { display: flex; gap: 6px; flex-wrap: wrap; }
+        .checkbox-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin: 14px 0; }
         .checkbox-item {
             display: flex;
             align-items: center;
-            gap: 0.65rem;
-            padding: 0.65rem 0.85rem;
-            border: 1px solid var(--border);
-            border-radius: 8px;
+            gap: 8px;
             background: #f8fafc;
+            padding: 11px 14px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
             cursor: pointer;
+        }
+        .checkbox-item input { width: auto; }
+        .acesso-resultado { padding: 16px; border-radius: 8px; margin-top: 16px; font-weight: 600; }
+        .acesso-liberado { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+        .acesso-negado { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.65);
+            z-index: 999;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .modal-backdrop.open { display: flex; }
+        .modal-box { background: #ffffff; width: 100%; max-width: 720px; border-radius: 14px; overflow: hidden; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25); }
+        .modal-header { padding: 18px 24px; color: #ffffff; display: flex; justify-content: space-between; align-items: center; }
+        .modal-header.samu-theme { background: linear-gradient(135deg, #dc2626, #991b1b); }
+        .modal-header.teal-theme { background: linear-gradient(135deg, var(--teal-dark), var(--teal-main)); }
+        .modal-close { background: rgba(255, 255, 255, 0.2); border: none; color: #ffffff; font-size: 1.2rem; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-weight: 700; }
+        .modal-body { padding: 22px 24px; max-height: 80vh; overflow-y: auto; }
+        .prontuario-meta {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 10px;
+            background: #f8fafc;
+            padding: 14px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            margin-bottom: 16px;
+            font-size: 0.88rem;
+        }
+        .prontuario-texto {
+            white-space: pre-line;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-left: 4px solid var(--teal-main);
+            padding: 14px;
+            border-radius: 8px;
+            line-height: 1.55;
             font-size: 0.92rem;
         }
-        .checkbox-item input { width: 18px; height: 18px; accent-color: var(--primary); }
-        .rules-box {
-            background: #f8fafc;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 1rem;
-            font-size: 0.88rem;
-            line-height: 1.55;
-        }
-        .rules-box code {
-            background: #e2e8f0;
-            padding: 0.15rem 0.4rem;
-            border-radius: 4px;
-            font-weight: 700;
-            color: var(--primary-dark);
-        }
-        .result-banner { margin-top: 1.25rem; padding: 1.15rem; border-radius: 10px; border: 2px solid; }
-        .result-banner.liberado { background: #dcfce7; border-color: var(--success); color: #14532d; }
-        .result-banner.negado { background: #fee2e2; border-color: var(--danger); color: #7f1d1d; }
-        .result-banner ul { margin-top: 0.5rem; padding-left: 1.25rem; }
     </style>
 </head>
 <body>
-    <div class="container">
-        <header>
+<div class="container">
+    <div class="header-banner">
+        <div class="header-info">
             <h1>=== SISTEMA CLÍNICA VIDA+ ===</h1>
-            <p>Pacientes, Consultas, Especialidades, Laboratório, Pendências, Risco Cirúrgico, Evolução e SAMU</p>
-        </header>
-
-        <nav class="menu">
-            <a href="#estatisticas">Estatísticas</a>
-            <a href="#cadastrar">1. Cadastrar Paciente</a>
-            <a href="#agendar">2. Consultas &amp; Especialidades</a>
-            <a href="#listar">3. Fichas &amp; Histórico</a>
-            <a href="#laboratorio">4. Laboratório</a>
-            <a href="#controle-acesso">5. Controle de Acesso</a>
-        </nav>
-
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-                {% for category, message in messages %}
-                    <div class="alert {{ category }}">{{ message }}</div>
-                {% endfor %}
-            {% endif %}
-        {% endwith %}
-
-        <!-- ESTATÍSTICAS -->
-        <div id="estatisticas" class="section-title">Painel de Indicadores e Estatísticas</div>
-        <section class="stats-grid">
-            <div class="stat-card">
-                <span>Total de Pacientes</span>
-                <strong>{{ estatisticas.total }}</strong>
-            </div>
-            <div class="stat-card">
-                <span>Consultas Ativas</span>
-                <strong>{{ estatisticas.consultas_ativas }}</strong>
-            </div>
-            <div class="stat-card">
-                <span>Exames Lab. Pendentes</span>
-                <strong>{{ estatisticas.lab_pendentes }}</strong>
-            </div>
-            <div class="stat-card">
-                <span>Idade Média</span>
-                <strong>{{ estatisticas.media_idade }} anos</strong>
-            </div>
-            <div class="stat-card">
-                <span>Pendência de Exame</span>
-                <strong>{{ estatisticas.pendentes_exame }}</strong>
-            </div>
-            <div class="stat-card">
-                <span>Retorno Pendente</span>
-                <strong>{{ estatisticas.pendentes_retorno }}</strong>
-            </div>
-            <div class="stat-card">
-                <span>Urgência / Emergência</span>
-                <strong>{{ estatisticas.urgencias_emergencias }}</strong>
-            </div>
-            <div class="stat-card">
-                <span>SAMU Acionado</span>
-                <strong>{{ estatisticas.samu_acionados }}</strong>
-            </div>
-            <div class="stat-card">
-                <span>Mais Novo / Mais Velho</span>
-                {% if estatisticas.mais_novo and estatisticas.mais_velho %}
-                    <strong>{{ estatisticas.mais_novo.idade }}a / {{ estatisticas.mais_velho.idade }}a</strong>
-                    <small>{{ estatisticas.mais_novo.nome }} | {{ estatisticas.mais_velho.nome }}</small>
-                {% else %}
-                    <strong>-</strong>
-                {% endif %}
-            </div>
-        </section>
-
-        <!-- 1. CADASTRO DE PACIENTE -->
-        <section id="cadastrar" class="card">
-            <h2>1. Cadastrar Paciente</h2>
-            <p class="subtitle">Cadastre um novo paciente com dados clínicos, pendências, risco cirúrgico, evolução e SAMU.</p>
-
-            <form action="{{ url_for('cadastrar') }}" method="POST">
-                <div class="form-grid-3">
-                    <div class="form-group">
-                        <label for="nome">Nome do Paciente</label>
-                        <input type="text" id="nome" name="nome" placeholder="Ex: Tales Almeida" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="idade">Idade</label>
-                        <input type="number" id="idade" name="idade" min="0" max="130" placeholder="Ex: 34" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="telefone">Telefone</label>
-                        <input type="text" id="telefone" name="telefone" placeholder="Ex: (31) 98811-2233" required>
-                    </div>
-                </div>
-
-                <div class="form-grid-3">
-                    <div class="form-group">
-                        <label for="exame_pendente">Exame Pendente</label>
-                        <input type="text" id="exame_pendente" name="exame_pendente" placeholder="Ex: Hemograma Completo ou Nenhum">
-                    </div>
-                    <div class="form-group">
-                        <label for="consulta_retorno">Consulta de Retorno</label>
-                        <input type="text" id="consulta_retorno" name="consulta_retorno" placeholder="Ex: Retorno em 15 dias ou Sem retorno pendente">
-                    </div>
-                    <div class="form-group">
-                        <label for="risco_cirurgico">Risco Cirúrgico</label>
-                        <select id="risco_cirurgico" name="risco_cirurgico">
-                            {% for r in riscos_cirurgicos %}
-                                <option value="{{ r }}">{{ r }}</option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                </div>
-
-                <div class="form-grid-3">
-                    <div class="form-group">
-                        <label for="classificacao_atendimento">Tipo de Caso (Rotina / Urgência / Emergência)</label>
-                        <select id="classificacao_atendimento" name="classificacao_atendimento">
-                            {% for c in classificacoes_atendimento %}
-                                <option value="{{ c }}">{{ c }}</option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="evolucao">Evolução do Paciente</label>
-                        <select id="evolucao" name="evolucao">
-                            {% for ev in evolucoes_paciente %}
-                                <option value="{{ ev }}">{{ ev }}</option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="samu_status">Acionamento do SAMU</label>
-                        <select id="samu_status" name="samu_status">
-                            <option value="Não acionado">Não acionado</option>
-                            <option value="SAMU Acionado">SAMU Acionado</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="form-grid-2">
-                    <div class="form-group">
-                        <label for="cirurgias">Cirurgias Realizadas</label>
-                        <input type="text" id="cirurgias" name="cirurgias" placeholder="Ex: Apendicectomia (2017) ou Nenhuma cirurgia registrada">
-                    </div>
-                    <div class="form-group">
-                        <label for="samu_detalhes">Observações / Horário do SAMU</label>
-                        <input type="text" id="samu_detalhes" name="samu_detalhes" placeholder="Ex: Acionado às 13:10 - suporte avançado">
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label for="historico_saude">Histórico de Saúde Inicial</label>
-                    <textarea id="historico_saude" name="historico_saude" placeholder="Informe o histórico clínico inicial do paciente..."></textarea>
-                </div>
-
-                <button type="submit">Cadastrar Paciente</button>
-            </form>
-        </section>
-
-        <!-- 2. AGENDAR E CANCELAR CONSULTAS COM ESPECIALIDADES MÉDICAS -->
-        <section id="agendar" class="card">
-            <h2>2. Agendamento de Consultas &amp; Especialidades Médicas</h2>
-            <p class="subtitle">Escolha o paciente, a especialidade médica, data e horário.</p>
-
-            {% if todos_pacientes %}
-                <form action="{{ url_for('agendar') }}#agendar" method="POST" class="form-grid-4" style="margin-bottom: 1.5rem;">
-                    <div class="form-group">
-                        <label for="paciente_id">Paciente</label>
-                        <select id="paciente_id" name="paciente_id" required>
-                            <option value="">Selecione o paciente...</option>
-                            {% for p in todos_pacientes %}
-                                <option value="{{ p.id }}">{{ p.nome }} ({{ p.telefone }})</option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="especialidade">Especialidade Médica</label>
-                        <select id="especialidade" name="especialidade" required>
-                            {% for esp in especialidades %}
-                                <option value="{{ esp }}">{{ esp }}</option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="data_consulta">Data</label>
-                        <input type="date" id="data_consulta" name="data_consulta" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="horario">Horário</label>
-                        <input type="time" id="horario" name="horario" required>
-                    </div>
-                    <button type="submit">Agendar</button>
-                </form>
-            {% else %}
-                <div class="alert erro">Cadastre ao menos um paciente acima para agendar consultas.</div>
-            {% endif %}
-
-            {% if consultas %}
-                <table>
-                    <thead>
-                        <tr>
-                            <th>#</th>
-                            <th>Paciente</th>
-                            <th>Especialidade</th>
-                            <th>Data</th>
-                            <th>Horário</th>
-                            <th>Status</th>
-                            <th>Ações</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for c in consultas %}
-                            <tr>
-                                <td>#{{ c.id }}</td>
-                                <td>{{ c.paciente_nome }}</td>
-                                <td><span class="badge especialidade">{{ c.especialidade }}</span></td>
-                                <td>{{ c.data_consulta }}</td>
-                                <td>{{ c.horario }}</td>
-                                <td>
-                                    <span class="badge {{ 'agendada' if c.status == 'Agendada' else 'cancelada' }}">
-                                        {{ c.status }}
-                                    </span>
-                                </td>
-                                <td>
-                                    {% if c.status == 'Agendada' %}
-                                        <form action="{{ url_for('cancelar_consulta', id=c.id) }}#agendar" method="POST" style="display:inline;">
-                                            <button type="submit" class="btn-warning" onclick="return confirm('Deseja cancelar esta consulta?');">Cancelar</button>
-                                        </form>
-                                    {% endif %}
-                                    <form action="{{ url_for('excluir_consulta', id=c.id) }}#agendar" method="POST" style="display:inline;">
-                                        <button type="submit" class="btn-danger" onclick="return confirm('Excluir este registro de consulta?');">Excluir</button>
-                                    </form>
-                                </td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            {% else %}
-                <div class="empty-state">Nenhuma consulta agendada até o momento.</div>
-            {% endif %}
-        </section>
-
-        <!-- 3. BUSCAR, LISTAR, INCLUIR INFORMAÇÕES E HISTÓRICO -->
-        <section id="listar" class="card">
-            <h2>3. Buscar, Listar, Incluir Informações e Histórico de Saúde</h2>
-            <p class="subtitle">Consulte pacientes, pendências de exame/retorno, risco cirúrgico, cirurgias, evolução, SAMU e histórico de saúde.</p>
-
-            <form action="{{ url_for('index') }}#listar" method="GET" class="search-bar">
-                <input type="text" name="busca" value="{{ busca }}" placeholder="Buscar por nome, exame pendente, histórico, evolução ou urgência/emergência...">
-                <button type="submit">Buscar</button>
-                {% if busca %}
-                    <a href="{{ url_for('index') }}#listar" class="btn btn-secondary">Limpar Filtro</a>
-                {% endif %}
-            </form>
-
-            {% if pacientes %}
-                {% for p in pacientes %}
-                    <div class="patient-card">
-                        <div class="patient-header">
-                            <div>
-                                <strong>#{{ p.id }} — {{ p.nome }}</strong> ({{ p.idade }} anos | Tel: {{ p.telefone }})
-                            </div>
-                            <div style="display:flex; gap:0.4rem; flex-wrap:wrap; align-items:center;">
-                                {% if p.classificacao_atendimento == 'Emergência' %}
-                                    <span class="badge emergencia">EMERGÊNCIA</span>
-                                {% elif p.classificacao_atendimento == 'Urgência' %}
-                                    <span class="badge urgencia">URGÊNCIA</span>
-                                {% else %}
-                                    <span class="badge rotina">Eletivo / Rotina</span>
-                                {% endif %}
-
-                                <span class="badge especialidade">Evolução: {{ p.evolucao }}</span>
-
-                                {% if p.samu_status == 'SAMU Acionado' %}
-                                    <span class="badge samu">SAMU ACIONADO</span>
-                                {% endif %}
-
-                                <form action="{{ url_for('excluir', id=p.id) }}" method="POST" style="display:inline;">
-                                    <button type="submit" class="btn-danger" onclick="return confirm('Remover paciente e registros vinculados?');">Excluir</button>
-                                </form>
-                            </div>
-                        </div>
-
-                        <div class="patient-meta">
-                            <div><strong>Exame Pendente:</strong><br>{{ p.exame_pendente }}</div>
-                            <div><strong>Consulta de Retorno:</strong><br>{{ p.consulta_retorno }}</div>
-                            <div><strong>Risco Cirúrgico:</strong><br>{{ p.risco_cirurgico }}</div>
-                            <div><strong>Cirurgias:</strong><br>{{ p.cirurgias }}</div>
-                            <div><strong>SAMU:</strong><br>{{ p.samu_status }}{% if p.samu_detalhes %} — {{ p.samu_detalhes }}{% endif %}</div>
-                            <div><strong>Histórico de Saúde:</strong><br>{{ p.historico_saude }}</div>
-                        </div>
-
-                        <form action="{{ url_for('adicionar_historico', id=p.id) }}#listar" method="POST" class="quick-add-box">
-                            <input type="text" name="texto_historico" placeholder="Adicionar novo registro ao histórico de saúde...">
-                            <button type="submit" class="btn-info">+ Adicionar Registro ao Histórico</button>
-                        </form>
-
-                        <details>
-                            <summary>Incluir / Editar Informações da Ficha, Evolução ou SAMU</summary>
-                            <form action="{{ url_for('atualizar_ficha', id=p.id) }}#listar" method="POST">
-                                <div class="form-grid-3">
-                                    <div class="form-group">
-                                        <label>Exame Pendente</label>
-                                        <input type="text" name="exame_pendente" value="{{ p.exame_pendente }}">
-                                    </div>
-                                    <div class="form-group">
-                                        <label>Consulta de Retorno</label>
-                                        <input type="text" name="consulta_retorno" value="{{ p.consulta_retorno }}">
-                                    </div>
-                                    <div class="form-group">
-                                        <label>Risco Cirúrgico</label>
-                                        <select name="risco_cirurgico">
-                                            {% for r in riscos_cirurgicos %}
-                                                <option value="{{ r }}" {% if p.risco_cirurgico == r %}selected{% endif %}>{{ r }}</option>
-                                            {% endfor %}
-                                        </select>
-                                    </div>
-                                </div>
-
-                                <div class="form-grid-3">
-                                    <div class="form-group">
-                                        <label>Tipo de Caso</label>
-                                        <select name="classificacao_atendimento">
-                                            {% for c in classificacoes_atendimento %}
-                                                <option value="{{ c }}" {% if p.classificacao_atendimento == c %}selected{% endif %}>{{ c }}</option>
-                                            {% endfor %}
-                                        </select>
-                                    </div>
-                                    <div class="form-group">
-                                        <label>Evolução do Paciente</label>
-                                        <select name="evolucao">
-                                            {% for ev in evolucoes_paciente %}
-                                                <option value="{{ ev }}" {% if p.evolucao == ev %}selected{% endif %}>{{ ev }}</option>
-                                            {% endfor %}
-                                        </select>
-                                    </div>
-                                    <div class="form-group">
-                                        <label>SAMU</label>
-                                        <select name="samu_status">
-                                            <option value="Não acionado" {% if p.samu_status == 'Não acionado' %}selected{% endif %}>Não acionado</option>
-                                            <option value="SAMU Acionado" {% if p.samu_status == 'SAMU Acionado' %}selected{% endif %}>SAMU Acionado</option>
-                                        </select>
-                                    </div>
-                                </div>
-
-                                <div class="form-grid-2">
-                                    <div class="form-group">
-                                        <label>Cirurgias</label>
-                                        <input type="text" name="cirurgias" value="{{ p.cirurgias }}">
-                                    </div>
-                                    <div class="form-group">
-                                        <label>Detalhes / Horário do SAMU</label>
-                                        <input type="text" name="samu_detalhes" value="{{ p.samu_detalhes }}">
-                                    </div>
-                                </div>
-
-                                <div class="form-group">
-                                    <label>Incluir Nova Linha ao Histórico de Saúde</label>
-                                    <input type="text" name="novo_registro_historico" placeholder="Ex: Reavaliação clínica realizada com boa tolerância.">
-                                </div>
-
-                                <div class="form-group">
-                                    <label>Histórico de Saúde (editável)</label>
-                                    <textarea name="historico_saude">{{ p.historico_saude }}</textarea>
-                                </div>
-
-                                <button type="submit">Salvar Informações do Paciente</button>
-                            </form>
-                        </details>
-                    </div>
-                {% endfor %}
-            {% else %}
-                <div class="empty-state">Nenhum paciente encontrado.</div>
-            {% endif %}
-        </section>
-
-        <!-- 4. LABORATÓRIO -->
-        <section id="laboratorio" class="card">
-            <h2>4. Laboratório de Análises e Exames</h2>
-            <p class="subtitle">Solicite exames laboratoriais para os pacientes e atualize o status e o resultado.</p>
-
-            {% if todos_pacientes %}
-                <form action="{{ url_for('solicitar_exame_lab') }}#laboratorio" method="POST" class="form-grid-lab" style="margin-bottom: 1.5rem;">
-                    <div class="form-group">
-                        <label for="lab_paciente_id">Paciente</label>
-                        <select id="lab_paciente_id" name="paciente_id" required>
-                            <option value="">Selecione o paciente...</option>
-                            {% for p in todos_pacientes %}
-                                <option value="{{ p.id }}">{{ p.nome }}</option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="lab_tipo_exame">Exame Laboratorial</label>
-                        <select id="lab_tipo_exame" name="tipo_exame" required>
-                            {% for ex in exames_lab_padrao %}
-                                <option value="{{ ex }}">{{ ex }}</option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="lab_data">Data da Solicitação</label>
-                        <input type="date" id="lab_data" name="data_solicitacao">
-                    </div>
-                    <button type="submit">Solicitar Exame</button>
-                </form>
-            {% endif %}
-
-            {% if exames_lab %}
-                <table>
-                    <thead>
-                        <tr>
-                            <th>#</th>
-                            <th>Paciente</th>
-                            <th>Exame</th>
-                            <th>Data</th>
-                            <th>Status</th>
-                            <th>Resultado / Laudo</th>
-                            <th>Atualizar</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for e in exames_lab %}
-                            <tr>
-                                <td>#{{ e.id }}</td>
-                                <td><strong>{{ e.paciente_nome }}</strong></td>
-                                <td>{{ e.tipo_exame }}</td>
-                                <td>{{ e.data_solicitacao }}</td>
-                                <td>
-                                    <span class="badge {{ 'concluido' if e.status == 'Concluído' else ('analise' if e.status == 'Em análise' else 'pendente') }}">
-                                        {{ e.status }}
-                                    </span>
-                                </td>
-                                <td>{{ e.resultado }}</td>
-                                <td>
-                                    <form action="{{ url_for('atualizar_exame_lab', id=e.id) }}#laboratorio" method="POST" style="display:flex; gap:0.35rem; flex-wrap:wrap; align-items:center;">
-                                        <select name="status" style="width:auto; padding:0.35rem 0.5rem; font-size:0.82rem;">
-                                            <option value="Pendente" {% if e.status == 'Pendente' %}selected{% endif %}>Pendente</option>
-                                            <option value="Em análise" {% if e.status == 'Em análise' %}selected{% endif %}>Em análise</option>
-                                            <option value="Concluído" {% if e.status == 'Concluído' %}selected{% endif %}>Concluído</option>
-                                        </select>
-                                        <input type="text" name="resultado" value="{{ e.resultado }}" style="width:180px; padding:0.35rem 0.5rem; font-size:0.82rem;">
-                                        <button type="submit" style="padding:0.35rem 0.65rem; font-size:0.82rem;">Salvar</button>
-                                    </form>
-                                    <form action="{{ url_for('excluir_exame_lab', id=e.id) }}#laboratorio" method="POST" style="display:inline; margin-top:0.25rem;">
-                                        <button type="submit" class="btn-danger" onclick="return confirm('Excluir exame laboratorial?');">Excluir</button>
-                                    </form>
-                                </td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            {% else %}
-                <div class="empty-state">Nenhum exame laboratorial registrado.</div>
-            {% endif %}
-        </section>
-
-        <!-- 5. CONTROLE DE ACESSO AUTOMÁTICO -->
-        <div id="controle-acesso" class="section-title">Passo 3 — Controle de Acesso Automático</div>
-        <section class="card">
-            <h2>5. Verificação de Liberação de Atendimento</h2>
-            <p class="subtitle">Selecione o tipo de atendimento e marque as condições verdadeiras (V) para validar o acesso.</p>
-
-            <div class="access-grid">
-                <form action="{{ url_for('verificar_acesso') }}#controle-acesso" method="POST">
-                    <div class="form-group">
-                        <label for="tipo_atendimento">Modalidade de Atendimento</label>
-                        <select id="tipo_atendimento" name="tipo_atendimento">
-                            <option value="normal" {% if resultado_acesso and resultado_acesso.tipo == 'Consulta Normal' %}selected{% endif %}>
-                                Consulta Normal
-                            </option>
-                            <option value="emergencia" {% if resultado_acesso and resultado_acesso.tipo == 'Emergência' %}selected{% endif %}>
-                                Emergência
-                            </option>
-                        </select>
-                    </div>
-
-                    <div class="checkbox-list">
-                        <label class="checkbox-item">
-                            <input type="checkbox" name="var_a" {% if resultado_acesso and resultado_acesso.variaveis.A %}checked{% endif %}>
-                            <span><strong>A:</strong> Paciente tem agendamento marcado</span>
-                        </label>
-                        <label class="checkbox-item">
-                            <input type="checkbox" name="var_b" {% if resultado_acesso and resultado_acesso.variaveis.B %}checked{% endif %}>
-                            <span><strong>B:</strong> Paciente está com documentos em dia (RG/CPF válidos)</span>
-                        </label>
-                        <label class="checkbox-item">
-                            <input type="checkbox" name="var_c" {% if resultado_acesso and resultado_acesso.variaveis.C %}checked{% endif %}>
-                            <span><strong>C:</strong> Há médico disponível no horário</span>
-                        </label>
-                        <label class="checkbox-item">
-                            <input type="checkbox" name="var_d" {% if resultado_acesso and resultado_acesso.variaveis.D %}checked{% endif %}>
-                            <span><strong>D:</strong> Paciente está em dia com pagamentos anteriores</span>
-                        </label>
-                    </div>
-
-                    <button type="submit">Verificar Liberação de Atendimento</button>
-                </form>
-
-                <div class="rules-box">
-                    <strong>Regras Lógicas do Sistema:</strong><br><br>
-                    <strong>1. Consulta Normal:</strong><br>
-                    Liberada SE: <code>(A ∧ B ∧ C) ∨ (B ∧ C ∧ D)</code><br>
-                    <em>(Agendamento E Documentos E Médico) OU (Documentos E Médico E Pagamentos em dia)</em>
-                    <br><br>
-                    <strong>2. Emergência:</strong><br>
-                    Liberada SE: <code>C ∧ (B ∨ D)</code><br>
-                    <em>(Médico disponível) E (Documentos em dia OU Pagamentos em dia)</em>
-                </div>
-            </div>
-
-            {% if resultado_acesso %}
-                <div class="result-banner {{ 'liberado' if resultado_acesso.liberado else 'negado' }}">
-                    <h3>
-                        {% if resultado_acesso.liberado %}
-                            ✅ ATENDIMENTO LIBERADO ({{ resultado_acesso.tipo }})
-                        {% else %}
-                            ❌ ATENDIMENTO NEGADO ({{ resultado_acesso.tipo }})
-                        {% endif %}
-                    </h3>
-                    <p>
-                        Expressão avaliada: <strong>{{ resultado_acesso.expressao }}</strong> |
-                        Entradas: A={{ 'V' if resultado_acesso.variaveis.A else 'F' }},
-                        B={{ 'V' if resultado_acesso.variaveis.B else 'F' }},
-                        C={{ 'V' if resultado_acesso.variaveis.C else 'F' }},
-                        D={{ 'V' if resultado_acesso.variaveis.D else 'F' }}
-                    </p>
-                    {% if not resultado_acesso.liberado and resultado_acesso.motivos %}
-                        <ul>
-                            {% for motivo in resultado_acesso.motivos %}
-                                <li>{{ motivo }}</li>
-                            {% endfor %}
-                        </ul>
-                    {% endif %}
-                </div>
-            {% endif %}
-        </section>
+            <p>Prontuário Eletrônico, Consultas, 18 Especialidades, Laboratório, Risco Cirúrgico e Central SAMU 192</p>
+        </div>
+        <div class="header-actions">
+            <div class="live-clock" id="relogioVivo">Sistema Ativo</div>
+            <button type="button" class="btn-samu-hero" data-open-samu="">🚑 ACIONAR SAMU 192</button>
+        </div>
     </div>
+
+    <div class="nav-tabs">
+        <button type="button" id="btn-tab-estatisticas" class="tab-btn {% if aba_ativa == 'estatisticas' %}active{% endif %}" data-tab="estatisticas">📊 Estatísticas</button>
+        <button type="button" id="btn-tab-cadastrar" class="tab-btn {% if aba_ativa == 'cadastrar' %}active{% endif %}" data-tab="cadastrar">1. Cadastrar Paciente</button>
+        <button type="button" id="btn-tab-consultas" class="tab-btn {% if aba_ativa == 'consultas' %}active{% endif %}" data-tab="consultas">2. Consultas &amp; Especialidades</button>
+        <button type="button" id="btn-tab-fichas" class="tab-btn {% if aba_ativa == 'fichas' %}active{% endif %}" data-tab="fichas">3. Fichas &amp; Histórico ({{ stats.total_pacientes }})</button>
+        <button type="button" id="btn-tab-laboratorio" class="tab-btn {% if aba_ativa == 'laboratorio' %}active{% endif %}" data-tab="laboratorio">4. Laboratório</button>
+        <button type="button" id="btn-tab-acesso" class="tab-btn {% if aba_ativa == 'acesso' %}active{% endif %}" data-tab="acesso">5. Controle de Acesso</button>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert {{ category }}">
+                    <span>{{ message }}</span>
+                    <button type="button" class="btn-fechar-alerta" style="background:none;border:none;font-weight:800;cursor:pointer;">✕</button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div id="aba-estatisticas" class="tab-content {% if aba_ativa == 'estatisticas' %}active{% endif %}">
+        <div class="section-title">
+            <span>PAINEL DE INDICADORES E ESTATÍSTICAS EM TEMPO REAL</span>
+            <small style="font-weight:500; color:var(--text-muted); text-transform:none;">Clique em um indicador para abrir as fichas filtradas</small>
+        </div>
+        <div class="kpi-grid">
+            <div class="kpi-card clickable" data-goto-filter="todos">
+                <div class="kpi-label">Total de Pacientes</div>
+                <div class="kpi-value">{{ stats.total_pacientes }}</div>
+                <div class="kpi-sub">Ver todos os prontuários →</div>
+            </div>
+            <div class="kpi-card clickable" data-goto-filter="ativa">
+                <div class="kpi-label">Consultas Ativas</div>
+                <div class="kpi-value">{{ stats.consultas_ativas }}</div>
+                <div class="kpi-sub">Filtrar atendimentos ativos →</div>
+            </div>
+            <div class="kpi-card clickable" data-goto-tab="laboratorio">
+                <div class="kpi-label">Exames Lab. Pendentes</div>
+                <div class="kpi-value">{{ stats.exames_lab_pendentes }}</div>
+                <div class="kpi-sub">Abrir fila do laboratório →</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Idade Média</div>
+                <div class="kpi-value">{{ stats.idade_media }}</div>
+                <div class="kpi-sub">Faixa etária geral</div>
+            </div>
+            <div class="kpi-card clickable" data-goto-filter="exame">
+                <div class="kpi-label">Pendência de Exame</div>
+                <div class="kpi-value">{{ stats.pendencia_exame }}</div>
+                <div class="kpi-sub">Filtrar pacientes com pendência →</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Retorno Pendente</div>
+                <div class="kpi-value">{{ stats.retorno_pendente }}</div>
+                <div class="kpi-sub">Aguardando reavaliação</div>
+            </div>
+            <div class="kpi-card clickable danger-top" data-goto-filter="urgencia">
+                <div class="kpi-label">Urgência / Emergência</div>
+                <div class="kpi-value">{{ stats.urgencia_emergencia }}</div>
+                <div class="kpi-sub">Filtrar casos urgentes →</div>
+            </div>
+            <div class="kpi-card clickable danger-top" data-goto-filter="samu">
+                <div class="kpi-label">🚑 SAMU Acionado</div>
+                <div class="kpi-value">{{ stats.samu_acionado }}</div>
+                <div class="kpi-sub">Filtrar ocorrências SAMU →</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Mais Novo / Mais Velho</div>
+                <div class="kpi-value">{{ stats.mais_novo_velho }}</div>
+                <div class="kpi-sub">{{ stats.nomes_extremos }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="aba-cadastrar" class="tab-content {% if aba_ativa == 'cadastrar' %}active{% endif %}">
+        <div class="section-title">1. CADASTRAR NOVO PACIENTE</div>
+        <div class="panel-card">
+            <form action="{{ url_for('cadastrar_paciente') }}" method="POST">
+                <div class="form-grid">
+                    <div class="form-group"><label>Nome Completo *</label><input type="text" name="nome" required placeholder="Ex: Ana Paula Silva"></div>
+                    <div class="form-group"><label>Idade *</label><input type="number" name="idade" min="0" max="130" required placeholder="Ex: 34"></div>
+                    <div class="form-group"><label>Telefone</label><input type="text" name="telefone" placeholder="(31) 99999-9999"></div>
+                    <div class="form-group"><label>CPF</label><input type="text" name="cpf" placeholder="000.000.000-00"></div>
+                    <div class="form-group">
+                        <label>Especialidade Médica</label>
+                        <select name="especialidade">
+                            {% for esp in especialidades %}<option value="{{ esp }}">{{ esp }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Status da Consulta</label>
+                        <select name="status_consulta"><option value="Ativa">Ativa</option><option value="Inativa">Inativa</option><option value="Concluída">Concluída</option></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Risco Cirúrgico</label>
+                        <select name="risco_cirurgico"><option value="Baixo">Baixo</option><option value="Moderado">Moderado</option><option value="Alto">Alto</option></select>
+                    </div>
+                    <div class="form-group"><label>Pendência de Exame?</label><select name="pendencia_exame"><option value="Não">Não</option><option value="Sim">Sim</option></select></div>
+                    <div class="form-group"><label>Retorno Pendente?</label><select name="retorno_pendente"><option value="Não">Não</option><option value="Sim">Sim</option></select></div>
+                    <div class="form-group"><label>Urgência / Emergência?</label><select name="urgencia"><option value="Não">Não</option><option value="Sim">Sim</option></select></div>
+                    <div class="form-group"><label>SAMU Acionado?</label><select name="samu"><option value="Não">Não</option><option value="Sim">Sim</option></select></div>
+                    <div class="form-group full"><label>Evolução Clínica / Observações</label><textarea name="evolucao" rows="3" placeholder="Descreva sintomas, triagem ou conduta inicial..."></textarea></div>
+                </div>
+                <button type="submit" class="btn-primary">Salvar Paciente</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="aba-consultas" class="tab-content {% if aba_ativa == 'consultas' %}active{% endif %}">
+        <div class="section-title">2. CONSULTAS, ESPECIALIDADES, RISCO CIRÚRGICO E EVOLUÇÃO</div>
+        <div class="panel-card">
+            <form action="{{ url_for('atualizar_consulta') }}" method="POST">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Selecione o Paciente *</label>
+                        <select name="paciente_id" id="selectPacienteConsulta" required>
+                            {% for p in pacientes %}
+                                <option value="{{ p.id }}"
+                                    data-especialidade="{{ p.especialidade }}"
+                                    data-status="{{ p.status_consulta }}"
+                                    data-risco="{{ p.risco_cirurgico }}"
+                                    data-urgencia="{{ p.urgencia }}"
+                                    data-samu="{{ p.samu }}"
+                                    data-exame="{{ p.pendencia_exame }}"
+                                    data-retorno="{{ p.retorno_pendente }}"
+                                    data-evolucao="{{ p.evolucao }}">
+                                    #{{ p.id }} - {{ p.nome }} ({{ p.idade }} anos)
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Especialidade Médica</label>
+                        <select name="especialidade" id="consultaEspecialidade">
+                            {% for esp in especialidades %}<option value="{{ esp }}">{{ esp }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group"><label>Status da Consulta</label><select name="status_consulta" id="consultaStatus"><option value="Ativa">Ativa</option><option value="Inativa">Inativa</option><option value="Concluída">Concluída</option></select></div>
+                    <div class="form-group"><label>Risco Cirúrgico</label><select name="risco_cirurgico" id="consultaRisco"><option value="Baixo">Baixo</option><option value="Moderado">Moderado</option><option value="Alto">Alto</option></select></div>
+                    <div class="form-group"><label>Urgência / Emergência</label><select name="urgencia" id="consultaUrgencia"><option value="Não">Não</option><option value="Sim">Sim</option></select></div>
+                    <div class="form-group"><label>SAMU Acionado</label><select name="samu" id="consultaSamu"><option value="Não">Não</option><option value="Sim">Sim</option></select></div>
+                    <div class="form-group"><label>Pendência de Exame</label><select name="pendencia_exame" id="consultaExame"><option value="Não">Não</option><option value="Sim">Sim</option></select></div>
+                    <div class="form-group"><label>Retorno Pendente</label><select name="retorno_pendente" id="consultaRetorno"><option value="Não">Não</option><option value="Sim">Sim</option></select></div>
+                    <div class="form-group full"><label>Nova Evolução Médica (será adicionada ao topo do histórico)</label><textarea name="evolucao" rows="3" placeholder="Descreva a nova avaliação médica, conduta ou prescrição..."></textarea></div>
+                    <div class="form-group full"><label>Histórico Anterior Registrado:</label><div id="previewHistoricoConsulta" class="prontuario-texto" style="max-height:140px; overflow-y:auto; font-size:0.85rem;"></div></div>
+                </div>
+                <button type="submit" class="btn-primary">Atualizar Atendimento</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="aba-fichas" class="tab-content {% if aba_ativa == 'fichas' %}active{% endif %}">
+        <div class="section-title">
+            <span>3. FICHAS CLÍNICAS E HISTÓRICO DE PACIENTES</span>
+            <small style="font-weight:500; color:var(--text-muted); text-transform:none;">Clique nos selos para alternar status rapidamente</small>
+        </div>
+        <div class="panel-card">
+            <div class="filter-bar">
+                <input type="text" id="filtroPaciente" placeholder="Buscar por nome, CPF, especialidade ou evolução...">
+                <button type="button" class="filter-chip active" data-filtro="todos">Todos</button>
+                <button type="button" class="filter-chip" data-filtro="ativa">🩺 Consultas Ativas</button>
+                <button type="button" class="filter-chip" data-filtro="urgencia">🚨 Urgência</button>
+                <button type="button" class="filter-chip" data-filtro="samu">🚑 SAMU</button>
+                <button type="button" class="filter-chip" data-filtro="risco_alto">⚠️ Risco Alto</button>
+                <button type="button" class="filter-chip" data-filtro="exame">🧪 Exame Pendente</button>
+            </div>
+            <div class="table-wrapper">
+                <table id="tabelaPacientes">
+                    <thead>
+                        <tr>
+                            <th>ID</th><th>Paciente</th><th>Idade</th><th>Especialidade</th><th>Consulta</th><th>Risco</th><th>Urgência</th><th>SAMU</th><th>Exame</th><th>Retorno</th><th>Última Evolução</th><th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in pacientes %}
+                        <tr data-status="{{ p.status_consulta|lower }}" data-urgencia="{{ p.urgencia|lower }}" data-samu="{{ p.samu|lower }}" data-risco="{{ p.risco_cirurgico|lower }}" data-exame="{{ p.pendencia_exame|lower }}">
+                            <td><strong>#{{ p.id }}</strong></td>
+                            <td><strong>{{ p.nome }}</strong><br><small style="color:var(--text-muted);">{{ p.telefone }} {% if p.cpf %}• {{ p.cpf }}{% endif %}</small></td>
+                            <td>{{ p.idade }}a</td>
+                            <td>{{ p.especialidade }}</td>
+                            <td>
+                                <form action="{{ url_for('alternar_campo', paciente_id=p.id, campo='status_consulta') }}" method="POST">
+                                    <button type="submit" class="badge badge-toggle {% if p.status_consulta == 'Ativa' %}badge-ativa{% else %}badge-nao{% endif %}">{{ p.status_consulta }}</button>
+                                </form>
+                            </td>
+                            <td><span class="badge {% if p.risco_cirurgico == 'Alto' %}badge-sim{% elif p.risco_cirurgico == 'Moderado' %}badge-pendente{% else %}badge-nao{% endif %}">{{ p.risco_cirurgico }}</span></td>
+                            <td>
+                                <form action="{{ url_for('alternar_campo', paciente_id=p.id, campo='urgencia') }}" method="POST">
+                                    <button type="submit" class="badge badge-toggle {% if p.urgencia == 'Sim' %}badge-sim{% else %}badge-nao{% endif %}">{{ p.urgencia }}</button>
+                                </form>
+                            </td>
+                            <td>
+                                <form action="{{ url_for('alternar_campo', paciente_id=p.id, campo='samu') }}" method="POST">
+                                    <button type="submit" class="badge badge-toggle {% if p.samu == 'Sim' %}badge-sim{% else %}badge-nao{% endif %}">{{ p.samu }}</button>
+                                </form>
+                            </td>
+                            <td>
+                                <form action="{{ url_for('alternar_campo', paciente_id=p.id, campo='pendencia_exame') }}" method="POST">
+                                    <button type="submit" class="badge badge-toggle {% if p.pendencia_exame == 'Sim' %}badge-pendente{% else %}badge-nao{% endif %}">{{ p.pendencia_exame }}</button>
+                                </form>
+                            </td>
+                            <td>
+                                <form action="{{ url_for('alternar_campo', paciente_id=p.id, campo='retorno_pendente') }}" method="POST">
+                                    <button type="submit" class="badge badge-toggle {% if p.retorno_pendente == 'Sim' %}badge-pendente{% else %}badge-nao{% endif %}">{{ p.retorno_pendente }}</button>
+                                </form>
+                            </td>
+                            <td><div class="evolucao-preview" title="{{ p.evolucao }}">{{ p.evolucao }}</div></td>
+                            <td>
+                                <div class="acoes-cell">
+                                    <button type="button" class="btn-small btn-ver-prontuario"
+                                        data-nome="{{ p.nome }}" data-idade="{{ p.idade }}" data-telefone="{{ p.telefone }}"
+                                        data-cpf="{{ p.cpf }}" data-especialidade="{{ p.especialidade }}" data-risco="{{ p.risco_cirurgico }}"
+                                        data-urgencia="{{ p.urgencia }}" data-samu="{{ p.samu }}" data-evolucao="{{ p.evolucao }}">Prontuário</button>
+                                    <button type="button" class="btn-samu-mini" data-open-samu="{{ p.id }}">🚑 SAMU</button>
+                                    <button type="button" class="btn-danger btn-abrir-excluir"
+                                        data-excluir-url="{{ url_for('excluir_paciente', paciente_id=p.id) }}"
+                                        data-excluir-nome="{{ p.nome }}">Excluir</button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="aba-laboratorio" class="tab-content {% if aba_ativa == 'laboratorio' %}active{% endif %}">
+        <div class="section-title">4. CONTROLE DE EXAMES LABORATORIAIS</div>
+        <div class="panel-card">
+            <form action="{{ url_for('registrar_exame') }}" method="POST">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Paciente *</label>
+                        <select name="paciente_id" required>{% for p in pacientes %}<option value="{{ p.id }}">{{ p.nome }} ({{ p.idade }}a)</option>{% endfor %}</select>
+                    </div>
+                    <div class="form-group"><label>Exame Solicitado *</label><input type="text" name="tipo_exame" required placeholder="Ex: Hemograma Completo, Troponina, ECG, Raio-X"></div>
+                </div>
+                <button type="submit" class="btn-primary">Solicitar Exame</button>
+            </form>
+        </div>
+        <div class="panel-card">
+            <div class="table-wrapper">
+                <table>
+                    <thead><tr><th>ID</th><th>Paciente</th><th>Exame</th><th>Status</th><th>Resultado</th><th>Data</th><th>Concluir</th></tr></thead>
+                    <tbody>
+                        {% for e in exames %}
+                        <tr>
+                            <td>{{ e.id }}</td><td>{{ e.paciente_nome }}</td><td>{{ e.tipo_exame }}</td>
+                            <td><span class="badge {% if e.status == 'Pendente' %}badge-pendente{% else %}badge-ativa{% endif %}">{{ e.status }}</span></td>
+                            <td>{{ e.resultado }}</td><td>{{ e.data_solicitacao }}</td>
+                            <td>
+                                {% if e.status == 'Pendente' %}
+                                <form action="{{ url_for('concluir_exame', exame_id=e.id) }}" method="POST" style="display:flex; gap:6px;">
+                                    <input type="text" name="resultado" placeholder="Laudo/Resultado" style="padding:5px 8px; font-size:0.82rem;">
+                                    <button type="submit" class="btn-small">Concluir</button>
+                                </form>
+                                {% else %}Finalizado{% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="7">Nenhum exame laboratorial cadastrado ainda.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="aba-acesso" class="tab-content {% if aba_ativa == 'acesso' %}active{% endif %}">
+        <div class="section-title">5. CONTROLE DE ACESSO E LÓGICA BOOLEANA</div>
+        <div class="panel-card">
+            <form action="{{ url_for('verificar_acesso') }}" method="POST">
+                <div class="form-group" style="max-width: 360px;">
+                    <label>Tipo de Atendimento</label>
+                    <select name="tipo_atendimento">
+                        <option value="normal">Consulta Normal (A ∧ B ∧ C ∧ D)</option>
+                        <option value="emergencia">Emergência — C ∧ (B ∨ D)</option>
+                    </select>
+                </div>
+                <div class="checkbox-list">
+                    <label class="checkbox-item"><input type="checkbox" name="agendamento"> <strong>A:</strong> Agendamento Confirmado</label>
+                    <label class="checkbox-item"><input type="checkbox" name="documentos"> <strong>B:</strong> Documentos OK</label>
+                    <label class="checkbox-item"><input type="checkbox" name="medico"> <strong>C:</strong> Médico Disponível</label>
+                    <label class="checkbox-item"><input type="checkbox" name="pagamento"> <strong>D:</strong> Pagamento em Dia</label>
+                </div>
+                <button type="submit" class="btn-primary">Validar Liberação</button>
+            </form>
+            {% if resultado_acesso %}
+                <div class="acesso-resultado {% if resultado_acesso.liberado %}acesso-liberado{% else %}acesso-negado{% endif %}">
+                    <div>{{ resultado_acesso.titulo }} — {{ resultado_acesso.regra }}</div>
+                    <small>{{ resultado_acesso.detalhes }}</small>
+                </div>
+            {% endif %}
+        </div>
+        <div class="panel-card">
+            <h4 style="margin-bottom: 12px; color: var(--teal-dark);">Tabela Verdade Completa (16 Combinações)</h4>
+            <div class="table-wrapper">
+                <table>
+                    <thead><tr><th>A (Agend.)</th><th>B (Docs)</th><th>C (Médico)</th><th>D (Pagto)</th><th>Consulta Normal</th><th>Emergência</th></tr></thead>
+                    <tbody>
+                        {% for linha in tabela_verdade %}
+                        <tr>
+                            <td>{{ linha.A }}</td><td>{{ linha.B }}</td><td>{{ linha.C }}</td><td>{{ linha.D }}</td>
+                            <td><span class="badge {% if linha.normal == 'LIBERADO' %}badge-ativa{% else %}badge-sim{% endif %}">{{ linha.normal }}</span></td>
+                            <td><span class="badge {% if linha.emergencia == 'LIBERADO' %}badge-ativa{% else %}badge-sim{% endif %}">{{ linha.emergencia }}</span></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="modalSamu" class="modal-backdrop">
+    <div class="modal-box">
+        <div class="modal-header samu-theme">
+            <h3>🚑 CENTRAL DE REGULAÇÃO — ACIONAR SAMU 192</h3>
+            <button type="button" class="modal-close" data-close-modal="modalSamu">✕</button>
+        </div>
+        <div class="modal-body">
+            <form action="{{ url_for('acionar_samu') }}" method="POST">
+                <div class="form-grid">
+                    <div class="form-group full">
+                        <label>Paciente em Atendimento de Emergência *</label>
+                        <select name="paciente_id" id="samuPacienteSelect" required>
+                            {% for p in pacientes %}<option value="{{ p.id }}">#{{ p.id }} - {{ p.nome }} ({{ p.idade }} anos) — {{ p.especialidade }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Natureza da Ocorrência *</label>
+                        <select name="tipo_ocorrencia">
+                            <option value="Dor Torácica / Suspeita de Infarto">Dor Torácica / Suspeita de Infarto</option>
+                            <option value="Suspeita de AVC / Déficit Neurológico">Suspeita de AVC / Déficit Neurológico</option>
+                            <option value="Insuficiência Respiratória Aguda">Insuficiência Respiratória Aguda</option>
+                            <option value="Abdome Agudo / Hemorragia">Abdome Agudo / Hemorragia</option>
+                            <option value="Parada Cardiorrespiratória (PCR)">Parada Cardiorrespiratória (PCR)</option>
+                            <option value="Trauma / Acidente Grave">Trauma / Acidente Grave</option>
+                            <option value="Crise Hipertensiva Grave">Crise Hipertensiva Grave</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Unidade Móvel Solicitada *</label>
+                        <select name="viatura">
+                            <option value="USA - Unidade de Suporte Avançado (UTI Móvel)">USA - Suporte Avançado (UTI Móvel)</option>
+                            <option value="USB - Unidade de Suporte Básico">USB - Suporte Básico</option>
+                            <option value="Motolância / Intervenção Rápida">Motolância / Intervenção Rápida</option>
+                        </select>
+                    </div>
+                    <div class="form-group full"><label>Sinais Vitais / Observações para a Regulação Médica</label><textarea name="observacao_samu" rows="3" placeholder="Ex: PA 190/110 mmHg, saturação 88%, dor intensa..."></textarea></div>
+                </div>
+                <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:16px;">
+                    <button type="button" class="tab-btn" data-close-modal="modalSamu">Cancelar</button>
+                    <button type="submit" class="btn-samu-hero" style="animation:none; padding:10px 18px;">Confirmar Despacho SAMU 192</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div id="modalProntuario" class="modal-backdrop">
+    <div class="modal-box">
+        <div class="modal-header teal-theme">
+            <h3 id="prontuarioTitulo">Prontuário Clínico</h3>
+            <button type="button" class="modal-close" data-close-modal="modalProntuario">✕</button>
+        </div>
+        <div class="modal-body">
+            <div class="prontuario-meta" id="prontuarioMeta"></div>
+            <label style="display:block; margin-bottom:8px;">Linha do Tempo e Evoluções Clínicas:</label>
+            <div class="prontuario-texto" id="prontuarioEvolucao"></div>
+            <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:16px;">
+                <button type="button" class="tab-btn" data-close-modal="modalProntuario">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="modalExcluir" class="modal-backdrop">
+    <div class="modal-box" style="max-width: 440px;">
+        <div class="modal-header samu-theme">
+            <h3>Confirmar Remoção</h3>
+            <button type="button" class="modal-close" data-close-modal="modalExcluir">✕</button>
+        </div>
+        <div class="modal-body">
+            <p id="textoConfirmarExcluir" style="margin-bottom: 18px; line-height: 1.5;"></p>
+            <form id="formConfirmarExcluir" method="POST" style="display:flex; justify-content:flex-end; gap:10px;">
+                <button type="button" class="tab-btn" data-close-modal="modalExcluir">Cancelar</button>
+                <button type="submit" class="btn-danger" style="padding:10px 18px; font-size:0.9rem;">Sim, Excluir Paciente</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    let filtroAtual = "todos";
+    function atualizarRelogio() {
+        const agora = new Date();
+        const el = document.getElementById("relogioVivo");
+        if (el) el.textContent = "📅 " + agora.toLocaleDateString("pt-BR") + " • 🕒 " + agora.toLocaleTimeString("pt-BR");
+    }
+    setInterval(atualizarRelogio, 1000);
+    atualizarRelogio();
+
+    function abrirAba(nomeAba) {
+        document.querySelectorAll(".tab-content").forEach(function (el) { el.classList.remove("active"); });
+        document.querySelectorAll(".tab-btn[data-tab]").forEach(function (btn) { btn.classList.remove("active"); });
+        const alvo = document.getElementById("aba-" + nomeAba);
+        const botao = document.querySelector('.tab-btn[data-tab="' + nomeAba + '"]');
+        if (alvo) alvo.classList.add("active");
+        if (botao) botao.classList.add("active");
+    }
+
+    function aplicarFiltrosTabela() {
+        const campoBusca = document.getElementById("filtroPaciente");
+        const termo = campoBusca ? campoBusca.value.toLowerCase() : "";
+        document.querySelectorAll("#tabelaPacientes tbody tr").forEach(function (linha) {
+            const bateTexto = linha.textContent.toLowerCase().includes(termo);
+            let bateChip = true;
+            if (filtroAtual === "ativa") bateChip = linha.dataset.status === "ativa";
+            else if (filtroAtual === "urgencia") bateChip = linha.dataset.urgencia === "sim";
+            else if (filtroAtual === "samu") bateChip = linha.dataset.samu === "sim";
+            else if (filtroAtual === "risco_alto") bateChip = linha.dataset.risco === "alto";
+            else if (filtroAtual === "exame") bateChip = linha.dataset.exame === "sim";
+            linha.style.display = (bateTexto && bateChip) ? "" : "none";
+        });
+    }
+
+    function selecionarChip(chip) {
+        document.querySelectorAll(".filter-chip").forEach(function (c) { c.classList.remove("active"); });
+        chip.classList.add("active");
+        filtroAtual = chip.getAttribute("data-filtro") || "todos";
+        aplicarFiltrosTabela();
+    }
+
+    document.querySelectorAll(".tab-btn[data-tab]").forEach(function (btn) {
+        btn.addEventListener("click", function () { abrirAba(btn.getAttribute("data-tab")); });
+    });
+
+    document.querySelectorAll("[data-goto-filter]").forEach(function (card) {
+        card.addEventListener("click", function () {
+            abrirAba("fichas");
+            const chip = document.querySelector('.filter-chip[data-filtro="' + card.getAttribute("data-goto-filter") + '"]');
+            if (chip) selecionarChip(chip);
+        });
+    });
+
+    document.querySelectorAll("[data-goto-tab]").forEach(function (card) {
+        card.addEventListener("click", function () { abrirAba(card.getAttribute("data-goto-tab")); });
+    });
+
+    document.querySelectorAll(".filter-chip").forEach(function (chip) {
+        chip.addEventListener("click", function () { selecionarChip(chip); });
+    });
+
+    const inputFiltro = document.getElementById("filtroPaciente");
+    if (inputFiltro) inputFiltro.addEventListener("keyup", aplicarFiltrosTabela);
+
+    document.querySelectorAll("[data-open-samu]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+            const pacienteId = btn.getAttribute("data-open-samu");
+            const sel = document.getElementById("samuPacienteSelect");
+            if (pacienteId && sel) sel.value = pacienteId;
+            document.getElementById("modalSamu").classList.add("open");
+        });
+    });
+
+    document.querySelectorAll(".btn-ver-prontuario").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+            document.getElementById("prontuarioTitulo").textContent =
+                "Prontuário: " + btn.getAttribute("data-nome") + " (" + btn.getAttribute("data-idade") + " anos)";
+            document.getElementById("prontuarioMeta").innerHTML =
+                "<div><strong>Telefone:</strong> " + (btn.getAttribute("data-telefone") || "Não informado") + "</div>" +
+                "<div><strong>CPF:</strong> " + (btn.getAttribute("data-cpf") || "Não informado") + "</div>" +
+                "<div><strong>Especialidade:</strong> " + btn.getAttribute("data-especialidade") + "</div>" +
+                "<div><strong>Risco Cirúrgico:</strong> " + btn.getAttribute("data-risco") + "</div>" +
+                "<div><strong>Urgência:</strong> " + btn.getAttribute("data-urgencia") + "</div>" +
+                "<div><strong>SAMU Acionado:</strong> " + btn.getAttribute("data-samu") + "</div>";
+            document.getElementById("prontuarioEvolucao").textContent = btn.getAttribute("data-evolucao") || "Sem evoluções registradas.";
+            document.getElementById("modalProntuario").classList.add("open");
+        });
+    });
+
+    document.querySelectorAll(".btn-abrir-excluir").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+            document.getElementById("formConfirmarExcluir").setAttribute("action", btn.getAttribute("data-excluir-url"));
+            document.getElementById("textoConfirmarExcluir").textContent =
+                "Deseja realmente remover o cadastro e o histórico de " + btn.getAttribute("data-excluir-nome") + "?";
+            document.getElementById("modalExcluir").classList.add("open");
+        });
+    });
+
+    document.querySelectorAll("[data-close-modal]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+            const modal = document.getElementById(btn.getAttribute("data-close-modal"));
+            if (modal) modal.classList.remove("open");
+        });
+    });
+
+    document.querySelectorAll(".btn-fechar-alerta").forEach(function (btn) {
+        btn.addEventListener("click", function () { btn.parentElement.remove(); });
+    });
+
+    const selConsulta = document.getElementById("selectPacienteConsulta");
+    function preencherDadosConsulta() {
+        if (!selConsulta || !selConsulta.options.length) return;
+        const opt = selConsulta.options[selConsulta.selectedIndex];
+        document.getElementById("consultaEspecialidade").value = opt.getAttribute("data-especialidade") || "Clínica Geral";
+        document.getElementById("consultaStatus").value = opt.getAttribute("data-status") || "Ativa";
+        document.getElementById("consultaRisco").value = opt.getAttribute("data-risco") || "Baixo";
+        document.getElementById("consultaUrgencia").value = opt.getAttribute("data-urgencia") || "Não";
+        document.getElementById("consultaSamu").value = opt.getAttribute("data-samu") || "Não";
+        document.getElementById("consultaExame").value = opt.getAttribute("data-exame") || "Não";
+        document.getElementById("consultaRetorno").value = opt.getAttribute("data-retorno") || "Não";
+        document.getElementById("previewHistoricoConsulta").textContent = opt.getAttribute("data-evolucao") || "Sem histórico anterior.";
+    }
+    if (selConsulta) {
+        selConsulta.addEventListener("change", preencherDadosConsulta);
+        preencherDadosConsulta();
+    }
+});
+</script>
 </body>
 </html>
