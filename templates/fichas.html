@@ -1,10 +1,10 @@
 {% extends 'base.html' %}
 {% block content %}
 <div class="card">
-    <h2 class="section-title">3. Fichas Cadastrais ({{ pacientes|length }})</h2>
+    <h2 class="section-title">3. Fichas, Controle Clínico & Histórico Completo ({{ pacientes|length }})</h2>
 
     <form method="GET" style="display: flex; flex-wrap: wrap; gap: 10px; max-width: 520px; margin-bottom: 18px;">
-        <input type="text" name="busca" value="{{ busca }}" placeholder="Buscar por nome ou CPF..." style="flex: 1; min-width: 200px;">
+        <input type="text" name="busca" value="{{ busca }}" placeholder="Buscar paciente por nome ou CPF..." style="flex: 1; min-width: 200px;">
         <button type="submit" class="btn-small">Buscar</button>
         {% if busca %}
             <a href="{{ url_for('fichas_historico') }}" class="nav-btn" style="padding: 8px 14px;">Limpar</a>
@@ -12,41 +12,201 @@
     </form>
 
     {% for p in pacientes %}
-    <div style="border: 1px solid #dce6e3; border-radius: 10px; padding: 16px; margin-bottom: 14px; background: #fafcfb;">
-        <div style="margin-bottom: 12px;">
-            <strong style="font-size: 16px; color: #0b6e5b;">Ficha #{{ p.id }} — {{ p.nome }}</strong>
-            <div style="font-size: 13.5px; color: #444; margin-top: 4px;">
-                <strong>Idade:</strong> {{ p.idade }} anos &nbsp;|&nbsp;
-                <strong>Telefone:</strong> {{ p.telefone or 'Não informado' }} &nbsp;|&nbsp;
-                <strong>CPF:</strong> {{ p.cpf or 'Não informado' }}
+    <div style="border: 1px solid #cbd9d5; border-left: 5px solid #0b6e5b; border-radius: 10px; padding: 18px; margin-bottom: 18px; background: #fafcfb;">
+        
+        <!-- CABEÇALHO DA FICHA + STATUS DE CONTROLE -->
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
+            <div>
+                <strong style="font-size: 17px; color: #0b6e5b;">Prontuário #{{ p.id }} — {{ p.nome }}</strong>
+                <div style="font-size: 13.5px; color: #444; margin-top: 4px;">
+                    <strong>Idade:</strong> {{ p.idade }} anos &nbsp;|&nbsp;
+                    <strong>Telefone:</strong> {{ p.telefone or 'Não informado' }} &nbsp;|&nbsp;
+                    <strong>CPF:</strong> {{ p.cpf or 'Não informado' }}
+                </div>
+            </div>
+            <div>
+                <span class="badge {% if p.risco_cirurgico == 'Alto' %}badge-sim{% elif p.risco_cirurgico == 'Moderado' %}badge-topo{% else %}badge-nao{% endif %}">
+                    Risco Cirúrgico: {{ p.risco_cirurgico or 'Baixo' }}
+                </span>
+                <span class="badge {% if p.pendencia_exame == 'Sim' %}badge-sim{% else %}badge-nao{% endif %}">
+                    Exame Pendente: {{ p.pendencia_exame or 'Não' }}
+                </span>
+                <span class="badge {% if p.retorno_pendente == 'Sim' %}badge-sim{% else %}badge-nao{% endif %}">
+                    Retorno: {{ p.retorno_pendente or 'Não' }}
+                </span>
+                <span class="badge {% if p.urgencia == 'Sim' %}badge-sim{% else %}badge-nao{% endif %}">
+                    Urgência: {{ p.urgencia or 'Não' }}
+                </span>
+                <span class="badge {% if p.samu_acionado == 'Sim' %}badge-sim{% else %}badge-nao{% endif %}">
+                    SAMU: {{ p.samu_acionado or 'Não' }}
+                </span>
             </div>
         </div>
 
-        <form method="POST" class="grid-form" style="align-items: end;">
+        <!-- FORMULÁRIO DE CONTROLE CLÍNICO, DADOS CADASTRAIS E NOVA EVOLUÇÃO -->
+        <form method="POST" style="background: white; padding: 14px; border-radius: 8px; border: 1px solid #e3ece9; margin-bottom: 14px;">
             <input type="hidden" name="paciente_id" value="{{ p.id }}">
-            <div>
-                <label>Nome Completo</label>
-                <input type="text" name="nome" value="{{ p.nome }}" required>
+            
+            <div class="grid-form">
+                <div>
+                    <label>Nome Completo</label>
+                    <input type="text" name="nome" value="{{ p.nome }}" required>
+                </div>
+                <div>
+                    <label>Idade</label>
+                    <input type="number" name="idade" value="{{ p.idade }}" required>
+                </div>
+                <div>
+                    <label>Telefone</label>
+                    <input type="text" name="telefone" value="{{ p.telefone or '' }}">
+                </div>
+                <div>
+                    <label>CPF</label>
+                    <input type="text" name="cpf" value="{{ p.cpf or '' }}">
+                </div>
+                <div>
+                    <label>Risco Cirúrgico</label>
+                    <select name="risco_cirurgico">
+                        <option value="Baixo" {% if p.risco_cirurgico == 'Baixo' %}selected{% endif %}>Baixo</option>
+                        <option value="Moderado" {% if p.risco_cirurgico == 'Moderado' %}selected{% endif %}>Moderado</option>
+                        <option value="Alto" {% if p.risco_cirurgico == 'Alto' %}selected{% endif %}>Alto</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Pendência de Exame?</label>
+                    <select name="pendencia_exame">
+                        <option value="Não" {% if p.pendencia_exame == 'Não' %}selected{% endif %}>Não</option>
+                        <option value="Sim" {% if p.pendencia_exame == 'Sim' %}selected{% endif %}>Sim</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Retorno Pendente?</label>
+                    <select name="retorno_pendente">
+                        <option value="Não" {% if p.retorno_pendente == 'Não' %}selected{% endif %}>Não</option>
+                        <option value="Sim" {% if p.retorno_pendente == 'Sim' %}selected{% endif %}>Sim</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Urgência / Emergência?</label>
+                    <select name="urgencia">
+                        <option value="Não" {% if p.urgencia == 'Não' %}selected{% endif %}>Não</option>
+                        <option value="Sim" {% if p.urgencia == 'Sim' %}selected{% endif %}>Sim</option>
+                    </select>
+                </div>
+                <div>
+                    <label>SAMU Acionado?</label>
+                    <select name="samu_acionado">
+                        <option value="Não" {% if p.samu_acionado == 'Não' %}selected{% endif %}>Não</option>
+                        <option value="Sim" {% if p.samu_acionado == 'Sim' %}selected{% endif %}>Sim</option>
+                    </select>
+                </div>
             </div>
-            <div>
-                <label>Idade</label>
-                <input type="number" name="idade" value="{{ p.idade }}" required>
+
+            <div style="margin-top: 12px;">
+                <label>Registrar Nova Evolução Clínica / Conduta no Histórico</label>
+                <input type="text" name="nova_evolucao" placeholder="Ex: Paciente avaliado, sinais vitais estáveis, prescrito retorno em 15 dias...">
             </div>
-            <div>
-                <label>Telefone</label>
-                <input type="text" name="telefone" value="{{ p.telefone or '' }}">
-            </div>
-            <div>
-                <label>CPF</label>
-                <input type="text" name="cpf" value="{{ p.cpf or '' }}">
-            </div>
-            <div>
-                <button type="submit" class="btn-small" style="width: 100%; min-height: 42px;">Salvar Dados</button>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px;">
+                <button type="submit" class="btn-small">💾 Salvar Controle & Histórico</button>
             </div>
         </form>
 
-        <form method="POST" action="{{ url_for('excluir_paciente', paciente_id=p.id) }}" style="margin-top: 10px;" onsubmit="return confirm('Excluir esta ficha cadastral?');">
-            <button type="submit" class="btn-danger">🗑️ Excluir Ficha</button>
+        <!-- HISTÓRICO CONSOLIDADO DO PACIENTE -->
+        <div style="background: white; padding: 14px; border-radius: 8px; border: 1px solid #e3ece9;">
+            <strong style="color: #0b6e5b; font-size: 14px; text-transform: uppercase;">📋 Histórico Clínico & Evoluções</strong>
+            <p style="font-size: 13.5px; background: #f6f9f8; padding: 10px; border-radius: 6px; white-space: pre-line; margin: 8px 0 14px; color: #222;">{{ p.observacoes or 'Nenhuma evolução clínica registrada até o momento.' }}</p>
+
+            <!-- HISTÓRICO DE CONSULTAS -->
+            <strong style="color: #1565c0; font-size: 13px; text-transform: uppercase;">🩺 Histórico de Consultas ({{ p.historico_consultas|length }})</strong>
+            {% if p.historico_consultas %}
+            <div class="table-responsive" style="margin-bottom: 14px;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Data</th>
+                            <th>Horário</th>
+                            <th>Especialidade</th>
+                            <th>Status</th>
+                            <th>Observações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in p.historico_consultas %}
+                        <tr>
+                            <td>{{ c.data_consulta }}</td>
+                            <td>{{ c.horario }}</td>
+                            <td><strong>{{ c.especialidade }}</strong></td>
+                            <td><span class="badge badge-nao">{{ c.status }}</span></td>
+                            <td>{{ c.observacoes or '-' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+                <p style="font-size: 13px; color: #666; margin: 4px 0 12px;">Nenhuma consulta registrada para este paciente.</p>
+            {% endif %}
+
+            <!-- HISTÓRICO DE EXAMES LABORATORIAIS -->
+            <strong style="color: #ef6c00; font-size: 13px; text-transform: uppercase;">🧪 Histórico de Exames Laboratoriais ({{ p.historico_exames|length }})</strong>
+            {% if p.historico_exames %}
+            <div class="table-responsive" style="margin-bottom: 14px;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Data</th>
+                            <th>Exame</th>
+                            <th>Status</th>
+                            <th>Resultado / Laudo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for e in p.historico_exames %}
+                        <tr>
+                            <td>{{ e.data_solicitacao }}</td>
+                            <td><strong>{{ e.tipo_exame }}</strong></td>
+                            <td><span class="badge {% if e.status == 'Pendente' %}badge-sim{% else %}badge-nao{% endif %}">{{ e.status }}</span></td>
+                            <td>{{ e.resultado or 'Aguardando laudo' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+                <p style="font-size: 13px; color: #666; margin: 4px 0 12px;">Nenhum exame solicitado para este paciente.</p>
+            {% endif %}
+
+            <!-- HISTÓRICO DE ACIONAMENTOS SAMU 192 -->
+            {% if p.historico_samu %}
+            <strong style="color: #c62828; font-size: 13px; text-transform: uppercase;">🚑 Histórico de Emergências SAMU 192 ({{ p.historico_samu|length }})</strong>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Protocolo</th>
+                            <th>Data/Hora</th>
+                            <th>Unidade / Gravidade</th>
+                            <th>Ocorrência</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for s in p.historico_samu %}
+                        <tr>
+                            <td><strong>{{ s.protocolo }}</strong></td>
+                            <td>{{ s.data_hora }}</td>
+                            <td>{{ s.unidade_samu }} ({{ s.gravidade }})</td>
+                            <td>{{ s.ocorrencia }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+        </div>
+
+        <form method="POST" action="{{ url_for('excluir_paciente', paciente_id=p.id) }}" style="margin-top: 12px;" onsubmit="return confirm('Excluir definitivamente esta ficha e todo o histórico do paciente?');">
+            <button type="submit" class="btn-danger">🗑️ Excluir Prontuário Completo</button>
         </form>
     </div>
     {% else %}
