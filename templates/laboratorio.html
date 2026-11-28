@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card">
+    <h2 class="section-title">4. Laboratório — Solicitar Exame</h2>
+    <form method="POST">
+        <div class="grid-form">
+            <div>
+                <label>Paciente *</label>
+                <select name="paciente_id" required>
+                    <option value="">-- Selecione o paciente --</option>
+                    {% for p in pacientes %}
+                        <option value="{{ p.id }}">{{ p.nome }} {% if p.cpf %}({{ p.cpf }}){% endif %}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label>Tipo de Exame *</label>
+                <select name="tipo_exame" required>
+                    <option value="Hemograma Completo">Hemograma Completo</option>
+                    <option value="Glicemia em Jejum">Glicemia em Jejum</option>
+                    <option value="Colesterol Total e Frações">Colesterol Total e Frações</option>
+                    <option value="Exame de Urina (EAS)">Exame de Urina (EAS)</option>
+                    <option value="Eletrocardiograma (ECG)">Eletrocardiograma (ECG)</option>
+                    <option value="Raio-X de Tórax">Raio-X de Tórax</option>
+                    <option value="Ultrassonografia">Ultrassonografia</option>
+                    <option value="Risco Cirúrgico Pré-Operatório">Risco Cirúrgico Pré-Operatório</option>
+                </select>
+            </div>
+        </div>
+        <button type="submit" class="btn-primary">Solicitar Exame</button>
+    </form>
+</div>
+
+<div class="card">
+    <h2 class="section-title">Exames Solicitados & Resultados ({{ exames|length }})</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Paciente</th>
+                <th>Exame</th>
+                <th>Data</th>
+                <th>Status</th>
+                <th>Resultado / Laudo</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for e in exames %}
+            <tr>
+                <td>{{ e.paciente_nome }}</td>
+                <td>{{ e.tipo_exame }}</td>
+                <td>{{ e.data_solicitacao }}</td>
+                <td>
+                    <span class="badge {% if e.status == 'Pendente' %}badge-sim{% else %}badge-nao{% endif %}">{{ e.status }}</span>
+                </td>
+                <td>
+                    {% if e.status == 'Pendente' %}
+                    <form method="POST" action="{{ url_for('concluir_exame', exame_id=e.id) }}" style="display: flex; gap: 8px;">
+                        <input type="text" name="resultado" placeholder="Digite o laudo/resultado..." required style="padding: 6px;">
+                        <button type="submit" class="btn-small">Concluir</button>
+                    </form>
+                    {% else %}
+                        {{ e.resultado }}
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5">Nenhum exame laboratorial solicitado ainda.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
