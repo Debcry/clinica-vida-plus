@@ -1,46 +1,135 @@
 {% extends 'base.html' %}
 {% block content %}
-<div class="grid-form" style="margin-top: 15px;">
-    <div class="card" style="margin-top: 0;">
-        <label>Total de Pacientes</label>
-        <h2 style="color: #0b6e5b; margin: 5px 0 0;">{{ total_pacientes }}</h2>
+<div class="grid-form" style="margin-top: 14px;">
+    <div class="card" style="margin-top: 0; border-left: 5px solid #0b6e5b;">
+        <label style="color: #666;">PACIENTES CADASTRADOS</label>
+        <h2 style="color: #0b6e5b; margin: 6px 0 2px; font-size: 28px;">{{ total_pacientes }}</h2>
+        <small style="color: #777;">Base ativa na Clínica Vida+</small>
     </div>
-    <div class="card" style="margin-top: 0;">
-        <label>Consultas Marcadas</label>
-        <h2 style="color: #0b6e5b; margin: 5px 0 0;">{{ total_consultas }}</h2>
+    <div class="card" style="margin-top: 0; border-left: 5px solid #1565c0;">
+        <label style="color: #666;">CONSULTAS AGENDADAS</label>
+        <h2 style="color: #1565c0; margin: 6px 0 2px; font-size: 28px;">{{ total_consultas }}</h2>
+        <small style="color: #777;">Atendimentos programados</small>
     </div>
-    <div class="card" style="margin-top: 0;">
-        <label>Atendimentos de Urgência</label>
-        <h2 style="color: #e53935; margin: 5px 0 0;">{{ urgencias }}</h2>
+    <div class="card" style="margin-top: 0; border-left: 5px solid #ef6c00;">
+        <label style="color: #666;">LABORATÓRIO</label>
+        <h2 style="color: #ef6c00; margin: 6px 0 2px; font-size: 28px;">{{ exames_pendentes }} <span style="font-size: 14px; color: #555;">pendentes</span></h2>
+        <small style="color: #2e7d32; font-weight: bold;">{{ exames_concluidos }} laudos concluídos</small>
+    </div>
+    <div class="card" style="margin-top: 0; border-left: 5px solid #c62828;">
+        <label style="color: #666;">CENTRAL SAMU 192</label>
+        <h2 style="color: #c62828; margin: 6px 0 2px; font-size: 28px;">{{ total_samu }}</h2>
+        <small style="color: #777;">Acionamentos registrados</small>
     </div>
 </div>
 
 <div class="card">
-    <h2 class="section-title">Evolução de Consultas (Gráfico Linear)</h2>
-    <canvas id="graficoLinear" height="95"></canvas>
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px;">
+        <h2 class="section-title" style="margin: 0;">📈 Evolução de Consultas e Novos Cadastros</h2>
+        <span style="font-size: 12.5px; color: #555;">Toque nos pontos do gráfico para ver os detalhes</span>
+    </div>
+    <div style="position: relative; height: 290px; width: 100%;">
+        <canvas id="graficoLinear"></canvas>
+    </div>
+</div>
+
+<div class="grid-form">
+    <div class="card">
+        <h2 class="section-title">🏥 Especialidades Mais Procuradas</h2>
+        {% if top_especialidades %}
+            {% for esp in top_especialidades %}
+            <div style="margin-bottom: 12px;">
+                <div style="display: flex; justify-content: space-between; font-size: 13.5px; margin-bottom: 4px;">
+                    <strong>{{ esp.especialidade }}</strong>
+                    <span>{{ esp.total }} consulta(s)</span>
+                </div>
+                <div style="background: #e9efed; border-radius: 6px; height: 10px; overflow: hidden;">
+                    <div style="background: #0b6e5b; height: 100%; width: {{ (esp.total / total_consultas * 100) if total_consultas > 0 else 0 }}%;"></div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p style="font-size: 13.5px; color: #666;">Agende consultas na aba <strong>2. Consultas</strong> para visualizar o ranking por especialidade.</p>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <h2 class="section-title">📋 Situação das Consultas</h2>
+        {% if status_consultas %}
+            <div class="table-responsive">
+                <table style="min-width: 100%;">
+                    <thead>
+                        <tr>
+                            <th>Status</th>
+                            <th>Quantidade</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for st in status_consultas %}
+                        <tr>
+                            <td><strong>{{ st.status }}</strong></td>
+                            <td><span class="badge badge-nao">{{ st.total }}</span></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p style="font-size: 13.5px; color: #666;">Nenhuma consulta registrada até o momento.</p>
+        {% endif %}
+    </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
     const ctx = document.getElementById('graficoLinear').getContext('2d');
+    const gradVerde = ctx.createLinearGradient(0, 0, 0, 280);
+    gradVerde.addColorStop(0, 'rgba(11, 110, 91, 0.28)');
+    gradVerde.addColorStop(1, 'rgba(11, 110, 91, 0.01)');
+
     new Chart(ctx, {
         type: 'line',
         data: {
             labels: {{ labels | tojson }},
-            datasets: [{
-                label: 'Consultas por Data',
-                data: {{ valores | tojson }},
-                borderColor: '#0b6e5b',
-                backgroundColor: 'rgba(11, 110, 91, 0.15)',
-                borderWidth: 3,
-                pointBackgroundColor: '#0b6e5b',
-                pointRadius: 5,
-                fill: true,
-                tension: 0.3
-            }]
+            datasets: [
+                {
+                    label: 'Consultas Marcadas',
+                    data: {{ serie_consultas | tojson }},
+                    borderColor: '#0b6e5b',
+                    backgroundColor: gradVerde,
+                    borderWidth: 3,
+                    pointBackgroundColor: '#0b6e5b',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2,
+                    pointRadius: 5,
+                    pointHoverRadius: 7,
+                    fill: true,
+                    tension: 0.35
+                },
+                {
+                    label: 'Novos Pacientes Cadastrados',
+                    data: {{ serie_pacientes | tojson }},
+                    borderColor: '#1565c0',
+                    backgroundColor: 'rgba(21, 101, 192, 0.08)',
+                    borderWidth: 3,
+                    borderDash: [5, 5],
+                    pointBackgroundColor: '#1565c0',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2,
+                    pointRadius: 5,
+                    pointHoverRadius: 7,
+                    fill: false,
+                    tension: 0.35
+                }
+            ]
         },
         options: {
             responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+                legend: { position: 'top', labels: { usePointStyle: true, padding: 16 } }
+            },
             scales: {
                 y: { beginAtZero: true, ticks: { stepSize: 1 } }
             }

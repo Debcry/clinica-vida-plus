@@ -6,104 +6,76 @@
     <title>Sistema Clínica Vida+</title>
     <style>
         * { box-sizing: border-box; }
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f4f3; margin: 0; padding: 15px; }
+        html, body { max-width: 100%; overflow-x: hidden; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #eef3f2; margin: 0; padding: 14px; color: #222; }
         
         /* Cabeçalho */
-        .header { background-color: #0b6e5b; color: white; padding: 20px 25px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; gap: 15px; }
-        .header h1 { margin: 0; font-size: 24px; letter-spacing: 1px; }
-        .header p { margin: 5px 0 0; font-size: 13px; opacity: 0.9; }
-        .header-right { display: flex; gap: 12px; align-items: center; }
-        .clock-box { background: rgba(255,255,255,0.15); padding: 8px 14px; border-radius: 6px; font-size: 13px; white-space: nowrap; }
-        .btn-samu { background-color: #e53935; color: white; border: 2px solid #ffcdd2; padding: 10px 18px; border-radius: 8px; font-weight: bold; cursor: pointer; white-space: nowrap; }
+        .header { background: linear-gradient(135deg, #0b6e5b 0%, #085244 100%); color: white; padding: 18px 22px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; gap: 15px; box-shadow: 0 4px 12px rgba(11,110,91,0.18); }
+        .header h1 { margin: 0; font-size: 22px; letter-spacing: 0.8px; }
+        .header p { margin: 5px 0 0; font-size: 13px; opacity: 0.92; line-height: 1.4; }
+        .header-right { display: flex; gap: 12px; align-items: center; flex-shrink: 0; }
+        .clock-box { background: rgba(255,255,255,0.16); padding: 9px 14px; border-radius: 8px; font-size: 13px; font-weight: 500; }
+        .btn-samu { background-color: #d32f2f; color: white; border: 2px solid #ffcdd2; padding: 10px 18px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 14px; transition: 0.2s; }
+        .btn-samu:hover { background-color: #b71c1c; }
         
         /* Navegação */
-        .nav-bar { background: white; padding: 12px 20px; border-radius: 10px; margin-top: 15px; display: flex; flex-wrap: wrap; gap: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
-        .nav-btn { padding: 10px 16px; border-radius: 6px; text-decoration: none; color: #333; border: 1px solid #ddd; font-size: 14px; font-weight: 500; text-align: center; }
+        .nav-bar { background: white; padding: 10px; border-radius: 12px; margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.05); }
+        .nav-btn { padding: 10px 15px; border-radius: 8px; text-decoration: none; color: #333; border: 1px solid #dce3e1; font-size: 14px; font-weight: 600; text-align: center; transition: 0.2s; }
+        .nav-btn:hover { background-color: #f3f8f7; border-color: #0b6e5b; }
         .nav-btn.active { background-color: #0b6e5b; color: white; border-color: #0b6e5b; }
         
         /* Cards e Formulários */
-        .card { background: white; padding: 25px; border-radius: 10px; margin-top: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
-        .section-title { color: #0b6e5b; font-size: 18px; font-weight: bold; margin: 0 0 15px; text-transform: uppercase; }
-        .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; }
-        label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px; color: #333; }
-        input, select, textarea { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; }
-        .btn-primary { background-color: #0b6e5b; color: white; border: none; padding: 12px 24px; border-radius: 6px; font-weight: bold; cursor: pointer; margin-top: 15px; font-size: 15px; }
-        .btn-small { background-color: #0b6e5b; color: white; border: none; padding: 8px 14px; border-radius: 5px; font-weight: bold; cursor: pointer; font-size: 13px; }
-        .btn-danger { background-color: #c62828; color: white; border: none; padding: 8px 16px; border-radius: 6px; font-weight: bold; cursor: pointer; text-decoration: none; font-size: 13px; }
+        .card { background: white; padding: 22px; border-radius: 12px; margin-top: 14px; box-shadow: 0 2px 6px rgba(0,0,0,0.05); }
+        .section-title { color: #0b6e5b; font-size: 17px; font-weight: bold; margin: 0 0 15px; text-transform: uppercase; letter-spacing: 0.4px; }
+        .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+        label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; color: #333; }
+        input, select, textarea { width: 100%; padding: 10px 12px; border: 1px solid #cbd5d2; border-radius: 8px; font-size: 14px; background: #fff; }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: #0b6e5b; box-shadow: 0 0 0 2px rgba(11,110,91,0.15); }
+        .btn-primary { background-color: #0b6e5b; color: white; border: none; padding: 12px 22px; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 15px; font-size: 14px; }
+        .btn-small { background-color: #0b6e5b; color: white; border: none; padding: 8px 14px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 13px; }
+        .btn-danger { background-color: #c62828; color: white; border: none; padding: 9px 16px; border-radius: 8px; font-weight: bold; cursor: pointer; text-decoration: none; font-size: 13px; display: inline-block; }
         
         /* Alertas, Tabelas e Badges */
-        .alert { padding: 12px; border-radius: 6px; margin-top: 15px; font-weight: bold; }
-        .alert-sucesso { background: #d4edda; color: #155724; }
-        .alert-erro { background: #f8d7da; color: #721c24; }
-        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
-        th, td { padding: 10px; border-bottom: 1px solid #eee; text-align: left; font-size: 14px; }
-        th { background-color: #f8f9fa; color: #0b6e5b; }
-        .badge { padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; display: inline-block; margin-bottom: 4px; }
+        .alert { padding: 13px 16px; border-radius: 8px; margin-top: 14px; font-weight: 600; font-size: 14px; }
+        .alert-sucesso { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .alert-erro { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .table-responsive { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin-top: 12px; }
+        table { width: 100%; border-collapse: collapse; min-width: 560px; }
+        th, td { padding: 11px 10px; border-bottom: 1px solid #edf2f0; text-align: left; font-size: 13.5px; }
+        th { background-color: #f4f8f7; color: #0b6e5b; font-weight: 700; }
+        .badge { padding: 4px 9px; border-radius: 6px; font-size: 12px; font-weight: bold; display: inline-block; }
         .badge-sim { background: #ffebee; color: #c62828; }
         .badge-nao { background: #e8f5e9; color: #2e7d32; }
+        .badge-topo { background: #fff8e1; color: #b26a00; border: 1px solid #ffe082; }
 
-        /* ================= OTIMIZAÇÃO MOBILE ================= */
+        /* Modal Central SAMU 192 */
+        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 9999; padding: 12px; overflow-y: auto; align-items: flex-start; justify-content: center; }
+        .modal-overlay.open { display: flex; }
+        .modal-box { background: white; width: 100%; max-width: 680px; border-radius: 12px; overflow: hidden; margin: auto; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+        .modal-header { background: #c62828; color: white; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; }
+        .modal-header h3 { margin: 0; font-size: 18px; }
+        .modal-close { background: rgba(255,255,255,0.2); border: none; color: white; font-size: 20px; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; font-weight: bold; }
+        .modal-body { padding: 20px; }
+
+        /* ================= RESPONSIVIDADE MOBILE ================= */
         @media (max-width: 768px) {
-            body { padding: 10px; }
-
-            .header {
-                flex-direction: column;
-                align-items: stretch;
-                text-align: center;
-                padding: 16px;
-            }
-            .header h1 { font-size: 19px; }
+            body { padding: 8px; }
+            .header { flex-direction: column; align-items: stretch; text-align: center; padding: 14px; gap: 10px; }
+            .header h1 { font-size: 18px; }
             .header p { font-size: 12px; }
-            .header-right {
-                flex-direction: column;
-                width: 100%;
-            }
-            .clock-box, .btn-samu {
-                width: 100%;
-                text-align: center;
-                padding: 12px;
-            }
+            .header-right { flex-direction: column; width: 100%; gap: 8px; }
+            .clock-box, .btn-samu { width: 100%; text-align: center; padding: 11px; }
 
-            .nav-bar {
-                display: grid;
-                grid-template-columns: 1fr 1fr;
-                padding: 10px;
-                gap: 8px;
-            }
-            .nav-btn {
-                padding: 12px 8px;
-                font-size: 13px;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-            }
+            .nav-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; padding: 8px; }
+            .nav-btn { padding: 11px 6px; font-size: 12.5px; display: flex; align-items: center; justify-content: center; min-height: 44px; }
 
-            .card { padding: 16px; }
-            .section-title { font-size: 16px; }
-            .grid-form { grid-template-columns: 1fr; gap: 12px; }
+            .card { padding: 14px; margin-top: 10px; }
+            .section-title { font-size: 15px; }
+            .grid-form { grid-template-columns: 1fr; gap: 10px; }
 
-            /* Evita zoom automático no celular e facilita o toque */
-            input, select, textarea {
-                font-size: 16px;
-                min-height: 44px;
-            }
-            .btn-primary, .btn-small, .btn-danger {
-                width: 100%;
-                min-height: 44px;
-                font-size: 15px;
-            }
-
-            /* Rolagem horizontal suave para tabelas não quebrarem a tela */
-            table {
-                display: block;
-                overflow-x: auto;
-                white-space: nowrap;
-            }
-
-            /* Garante boa altura para o gráfico linear no celular */
-            canvas {
-                min-height: 220px;
-            }
+            input, select, textarea { font-size: 16px; min-height: 44px; }
+            .btn-primary, .btn-small, .btn-danger { width: 100%; min-height: 44px; font-size: 14px; text-align: center; }
+            .modal-body { padding: 14px; }
         }
     </style>
 </head>
@@ -111,11 +83,11 @@
     <div class="header">
         <div>
             <h1>=== SISTEMA CLÍNICA VIDA+ ===</h1>
-            <p>Prontuário Eletrônico, Consultas, 18 Especialidades, Laboratório, Risco Cirúrgico e Central SAMU 192</p>
+            <p>Prontuário Eletrônico, Consultas, 18 Especialidades, Laboratório e Central SAMU 192</p>
         </div>
         <div class="header-right">
             <div class="clock-box" id="relogio"></div>
-            <button class="btn-samu" onclick="alert('🚨 CENTRAL SAMU 192 ACIONADA! Equipe de emergência notificada.')">🚑 ACIONAR SAMU 192</button>
+            <button type="button" class="btn-samu" onclick="abrirModalSamu()">🚑 ACIONAR SAMU 192</button>
         </div>
     </div>
 
@@ -135,3 +107,105 @@
     {% endwith %}
 
     {% block content %}{% endblock %}
+
+    <!-- MODAL CENTRAL DE EMERGÊNCIA SAMU 192 -->
+    <div class="modal-overlay" id="modalSamu">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>🚑 CENTRAL DE REGULAÇÃO SAMU 192</h3>
+                <button type="button" class="modal-close" onclick="fecharModalSamu()">×</button>
+            </div>
+            <div class="modal-body">
+                <p style="margin-top: 0; font-size: 13.5px; color: #444;">
+                    <strong>Ligação Direta: 192</strong> • Preencha os dados da ocorrência abaixo para gerar o protocolo de despacho imediato da ambulância.
+                </p>
+                <form method="POST" action="{{ url_for('acionar_samu') }}">
+                    <div class="grid-form">
+                        <div>
+                            <label>Paciente / Vítima *</label>
+                            <input type="text" name="paciente_nome" list="listaPacientesSamu" placeholder="Digite ou escolha o paciente..." required>
+                            <datalist id="listaPacientesSamu">
+                                {% for p in pacientes_samu %}
+                                    <option value="{{ p.nome }}">
+                                {% endfor %}
+                            </datalist>
+                        </div>
+                        <div>
+                            <label>Unidade Móvel Solicitada *</label>
+                            <select name="unidade_samu" required>
+                                <option value="USA — Unidade de Suporte Avançado (UTI Móvel)">USA — Suporte Avançado (UTI Móvel)</option>
+                                <option value="USB — Unidade de Suporte Básico">USB — Suporte Básico</option>
+                                <option value="Motolância — Intervenção Rápida">Motolância — Intervenção Rápida</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label>Classificação de Gravidade *</label>
+                            <select name="gravidade" required>
+                                <option value="🔴 Vermelho — Emergência Absoluta">🔴 Vermelho — Emergência Absoluta</option>
+                                <option value="🟠 Laranja — Muito Urgente">🟠 Laranja — Muito Urgente</option>
+                                <option value="🟡 Amarelo — Urgente">🟡 Amarelo — Urgente</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label>Setor / Endereço de Resgate *</label>
+                            <input type="text" name="endereco_setor" value="Clínica Vida+ — Sala de Emergência" required>
+                        </div>
+                    </div>
+                    <div style="margin-top: 12px;">
+                        <label>Motivo, Sintomas e Sinais Vitais *</label>
+                        <textarea name="ocorrencia" rows="2" placeholder="Ex: Dor torácica aguda, falta de ar, PA 180x110 mmHg..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn-danger" style="width: 100%; margin-top: 14px; padding: 12px; font-size: 15px;">
+                        🚨 CONFIRMAR ACIONAMENTO SAMU 192
+                    </button>
+                </form>
+
+                {% if chamados_samu %}
+                <div style="margin-top: 20px;">
+                    <strong style="color: #c62828; font-size: 13px; text-transform: uppercase;">Últimos Acionamentos SAMU 192</strong>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Protocolo</th>
+                                    <th>Paciente</th>
+                                    <th>Unidade / Gravidade</th>
+                                    <th>Data/Hora</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for s in chamados_samu %}
+                                <tr>
+                                    <td><strong>{{ s.protocolo }}</strong></td>
+                                    <td>{{ s.paciente_nome }}</td>
+                                    <td>{{ s.unidade_samu }}<br><small>{{ s.gravidade }}</small></td>
+                                    <td>{{ s.data_hora }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function atualizarRelogio() {
+            const agora = new Date();
+            document.getElementById('relogio').innerText =
+                '📅 ' + agora.toLocaleDateString('pt-BR') + ' • 🕒 ' + agora.toLocaleTimeString('pt-BR');
+        }
+        atualizarRelogio();
+        setInterval(atualizarRelogio, 1000);
+
+        function abrirModalSamu() {
+            document.getElementById('modalSamu').classList.add('open');
+        }
+        function fecharModalSamu() {
+            document.getElementById('modalSamu').classList.remove('open');
+        }
+    </script>
+</body>
+</html>

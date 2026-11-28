@@ -1,61 +1,206 @@
 {% extends 'base.html' %}
 {% block content %}
 {% if not autorizado %}
-<div class="card" style="max-width: 420px; margin: 25px auto;">
-    <h2 class="section-title">🔒 Acesso Restrito</h2>
-    <p style="font-size: 14px; color: #555;">Apenas administradores e diretores autorizados podem gerenciar as permissões do sistema.</p>
+<div class="card" style="max-width: 440px; margin: 20px auto;">
+    <h2 class="section-title">🔒 Controle de Acesso — Administração Total</h2>
+    <p style="font-size: 14px; color: #555;">Acesso restrito ao comando hierárquico da <strong>Clínica Vida+</strong>.</p>
     <form method="POST">
         <div style="margin-bottom: 12px;">
-            <label>Usuário Autorizado</label>
-            <input type="text" name="usuario" placeholder="Ex: admin" required>
+            <label>Responsável Autorizada</label>
+            <input type="text" name="usuario" placeholder="Ex: Nathally Ferreira" required>
         </div>
         <div>
-            <label>Senha</label>
-            <input type="password" name="senha" placeholder="••••••" required>
+            <label>Senha de Acesso</label>
+            <input type="password" name="senha" placeholder="••••" required>
         </div>
-        <button type="submit" class="btn-primary" style="width: 100%;">Autenticar</button>
+        <button type="submit" class="btn-primary" style="width: 100%;">Autenticar Administração Total</button>
     </form>
 </div>
 {% else %}
-<div class="card">
-    <div style="display: flex; justify-content: space-between; align-items: center;">
-        <h2 class="section-title" style="margin: 0;">🔓 Controle de Acesso (Logado como: {{ session['usuario_logado'] }})</h2>
-        <a href="{{ url_for('logout_acesso') }}" class="btn-danger">Bloquear / Sair</a>
+
+<!-- TOPO DA HIERARQUIA: NATHALLY FERREIRA -->
+<div class="card" style="border-left: 6px solid #f9a825; background: linear-gradient(to right, #fffdf7, #ffffff);">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+        <div>
+            <span class="badge badge-topo">👑 NÍVEL 1 — TOPO DA HIERARQUIA CLÍNICA VIDA+</span>
+            <h2 style="margin: 8px 0 4px; color: #0b6e5b; font-size: 20px;">{{ session['usuario_logado'] }} — Diretora Geral</h2>
+            <p style="margin: 0; font-size: 13.5px; color: #444;">
+                <strong>Administração Total:</strong> Controle completo sobre Corpo Clínico (Médicos e Enfermeiros), Controle de Ponto, Prontuários, Consultas, Laboratório e Central SAMU 192.
+            </p>
+        </div>
+        <a href="{{ url_for('logout_acesso') }}" class="btn-danger">Encerrar Sessão</a>
     </div>
-    <table>
-        <thead>
-            <tr>
-                <th>Perfil</th>
-                <th>Cadastrar Paciente</th>
-                <th>Marcar Consultas</th>
-                <th>Visualizar Estatísticas</th>
-                <th>Alterar Permissões</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td><strong>Administrador / Diretoria</strong></td>
-                <td>✅ Permitido</td>
-                <td>✅ Permitido</td>
-                <td>✅ Permitido</td>
-                <td>✅ Permitido</td>
-            </tr>
-            <tr>
-                <td><strong>Médico</strong></td>
-                <td>✅ Permitido</td>
-                <td>✅ Permitido</td>
-                <td>✅ Permitido</td>
-                <td>❌ Bloqueado</td>
-            </tr>
-            <tr>
-                <td><strong>Recepção</strong></td>
-                <td>✅ Permitido</td>
-                <td>✅ Permitido</td>
-                <td>❌ Restrito</td>
-                <td>❌ Bloqueado</td>
-            </tr>
-        </tbody>
-    </table>
+</div>
+
+<!-- INDICADORES DA EQUIPE -->
+<div class="grid-form">
+    <div class="card" style="margin-top: 0;">
+        <label>COMANDO MÁXIMO (NÍVEL 1)</label>
+        <strong style="color: #b26a00; font-size: 16px;">Nathally Ferreira (Diretora Geral)</strong>
+    </div>
+    <div class="card" style="margin-top: 0;">
+        <label>CORPO MÉDICO (NÍVEL 2)</label>
+        <strong style="color: #0b6e5b; font-size: 20px;">{{ total_medicos }} Médico(s)</strong>
+    </div>
+    <div class="card" style="margin-top: 0;">
+        <label>ENFERMAGEM (NÍVEL 3)</label>
+        <strong style="color: #1565c0; font-size: 20px;">{{ total_enfermeiros }} Enfermeiro(s)</strong>
+    </div>
+</div>
+
+<!-- 1. HIERARQUIA: DIRETORIA, MÉDICOS E ENFERMEIROS -->
+<div class="card">
+    <h2 class="section-title">🏥 Hierarquia Clínica — Diretoria, Médicos e Enfermeiros</h2>
+    <form method="POST" action="{{ url_for('cadastrar_funcionario') }}" class="grid-form" style="margin-bottom: 18px; align-items: end;">
+        <div>
+            <label>Nome do Profissional *</label>
+            <input type="text" name="nome" placeholder="Ex: Dr. João Silva / Enf. Maria" required>
+        </div>
+        <div>
+            <label>Cargo Hierárquico *</label>
+            <select name="cargo" required>
+                <option value="Médico">Médico (Nível 2)</option>
+                <option value="Médica">Médica (Nível 2)</option>
+                <option value="Enfermeiro">Enfermeiro (Nível 3)</option>
+                <option value="Enfermeira">Enfermeira (Nível 3)</option>
+            </select>
+        </div>
+        <div>
+            <label>CRM / COREN</label>
+            <input type="text" name="registro_profissional" placeholder="Ex: CRM-MG 12345">
+        </div>
+        <div>
+            <label>Especialidade / Setor</label>
+            <input type="text" name="especialidade_setor" placeholder="Ex: Clínica Geral / Triagem">
+        </div>
+        <div>
+            <button type="submit" class="btn-small" style="width: 100%; min-height: 42px;">+ Adicionar à Equipe</button>
+        </div>
+    </form>
+
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Hierarquia</th>
+                    <th>Profissional</th>
+                    <th>Cargo</th>
+                    <th>Registro</th>
+                    <th>Especialidade / Setor</th>
+                    <th>Permissões</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for f in funcionarios %}
+                <tr {% if f.nivel_hierarquia == 1 %}style="background-color: #fffdf5;"{% endif %}>
+                    <td>
+                        {% if f.nivel_hierarquia == 1 %}
+                            <span class="badge badge-topo">👑 Nível 1 (Máximo)</span>
+                        {% elif f.nivel_hierarquia == 2 %}
+                            <span class="badge badge-nao">Nível 2 — Médico</span>
+                        {% else %}
+                            <span class="badge" style="background:#e3f2fd; color:#1565c0;">Nível 3 — Enfermagem</span>
+                        {% endif %}
+                    </td>
+                    <td><strong>{{ f.nome }}</strong></td>
+                    <td>{{ f.cargo }}</td>
+                    <td>{{ f.registro_profissional or '-' }}</td>
+                    <td>{{ f.especialidade_setor or '-' }}</td>
+                    <td>{{ f.permissoes }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- 2. CONTROLE DE PONTO DIGITAL -->
+<div class="card">
+    <h2 class="section-title">⏱️ Controle de Ponto — Diretoria, Médicos e Enfermeiros</h2>
+    <form method="POST" action="{{ url_for('registrar_ponto') }}" class="grid-form" style="align-items: end; margin-bottom: 18px;">
+        <div>
+            <label>Profissional *</label>
+            <select name="funcionario_id" required>
+                {% for f in funcionarios %}
+                    <option value="{{ f.id }}">{{ f.nome }} ({{ f.cargo }})</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label>Tipo de Batida *</label>
+            <select name="tipo_registro" required>
+                <option value="Entrada">🟢 Entrada</option>
+                <option value="Saída Almoço">🟡 Saída Almoço</option>
+                <option value="Retorno Almoço">🔵 Retorno Almoço</option>
+                <option value="Saída">🔴 Saída / Fim de Plantão</option>
+            </select>
+        </div>
+        <div>
+            <label>Observação / Plantão</label>
+            <input type="text" name="observacao" placeholder="Ex: Plantão 12h / Turno Manhã">
+        </div>
+        <div>
+            <button type="submit" class="btn-small" style="width: 100%; min-height: 42px;">Registrar Ponto Agora</button>
+        </div>
+    </form>
+
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Data</th>
+                    <th>Hora</th>
+                    <th>Profissional</th>
+                    <th>Cargo</th>
+                    <th>Registro</th>
+                    <th>Observação</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for pt in pontos %}
+                <tr>
+                    <td>{{ pt.data_registro }}</td>
+                    <td><strong>{{ pt.hora_registro }}</strong></td>
+                    <td>{{ pt.funcionario_nome }}</td>
+                    <td>{{ pt.cargo }}</td>
+                    <td><strong>{{ pt.tipo_registro }}</strong></td>
+                    <td>{{ pt.observacao or '-' }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6">Nenhum registro de ponto lançado hoje.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- 3. REGISTROS COMPLETOS DE ADMINISTRAÇÃO TOTAL -->
+<div class="card">
+    <h2 class="section-title">📜 Registros Completos de Administração Total (Auditoria)</h2>
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Data / Hora</th>
+                    <th>Responsável</th>
+                    <th>Ação Executada</th>
+                    <th>Detalhes do Registro</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr>
+                    <td>{{ log.data_hora }}</td>
+                    <td><strong>{{ log.responsavel }}</strong></td>
+                    <td><span class="badge badge-nao">{{ log.acao }}</span></td>
+                    <td>{{ log.detalhes }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="4">Nenhum registro de auditoria encontrado.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
 </div>
 {% endif %}
 {% endblock %}
