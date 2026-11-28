@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block content %}
+{% if not autorizado %}
+<div class="card" style="max-width: 420px; margin: 25px auto;">
+    <h2 class="section-title">🔒 Acesso Restrito</h2>
+    <p style="font-size: 14px; color: #555;">Apenas administradores e diretores autorizados podem gerenciar as permissões do sistema.</p>
+    <form method="POST">
+        <div style="margin-bottom: 12px;">
+            <label>Usuário Autorizado</label>
+            <input type="text" name="usuario" placeholder="Ex: admin" required>
+        </div>
+        <div>
+            <label>Senha</label>
+            <input type="password" name="senha" placeholder="••••••" required>
+        </div>
+        <button type="submit" class="btn-primary" style="width: 100%;">Autenticar</button>
+    </form>
+</div>
+{% else %}
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h2 class="section-title" style="margin: 0;">🔓 Controle de Acesso (Logado como: {{ session['usuario_logado'] }})</h2>
+        <a href="{{ url_for('logout_acesso') }}" class="btn-danger">Bloquear / Sair</a>
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th>Perfil</th>
+                <th>Cadastrar Paciente</th>
+                <th>Marcar Consultas</th>
+                <th>Visualizar Estatísticas</th>
+                <th>Alterar Permissões</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Administrador / Diretoria</strong></td>
+                <td>✅ Permitido</td>
+                <td>✅ Permitido</td>
+                <td>✅ Permitido</td>
+                <td>✅ Permitido</td>
+            </tr>
+            <tr>
+                <td><strong>Médico</strong></td>
+                <td>✅ Permitido</td>
+                <td>✅ Permitido</td>
+                <td>✅ Permitido</td>
+                <td>❌ Bloqueado</td>
+            </tr>
+            <tr>
+                <td><strong>Recepção</strong></td>
+                <td>✅ Permitido</td>
+                <td>✅ Permitido</td>
+                <td>❌ Restrito</td>
+                <td>❌ Bloqueado</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+{% endif %}
+{% endblock %}

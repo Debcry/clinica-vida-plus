@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card">
+    <h2 class="section-title">3. Fichas & Histórico Clínico ({{ pacientes|length }})</h2>
+    <form method="GET" style="display: flex; gap: 10px; max-width: 500px; margin-bottom: 20px;">
+        <input type="text" name="busca" value="{{ busca }}" placeholder="Buscar por nome ou CPF...">
+        <button type="submit" class="btn-small">Buscar</button>
+        {% if busca %}
+            <a href="{{ url_for('fichas_historico') }}" class="nav-btn" style="padding: 7px 12px;">Limpar</a>
+        {% endif %}
+    </form>
+
+    {% for p in pacientes %}
+    <div style="border: 1px solid #dce6e3; border-radius: 8px; padding: 18px; margin-bottom: 15px; background: #fafcfb;">
+        <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+            <div>
+                <strong style="font-size: 16px; color: #0b6e5b;">#{{ p.id }} - {{ p.nome }}</strong>
+                <span style="color: #555; font-size: 13px;"> | Idade: {{ p.idade }} anos | CPF: {{ p.cpf or 'Não informado' }} | Tel: {{ p.telefone or '-' }}</span>
+            </div>
+            <div>
+                <span class="badge {% if p.urgencia == 'Sim' %}badge-sim{% else %}badge-nao{% endif %}">Urgência: {{ p.urgencia or 'Não' }}</span>
+                <span class="badge {% if p.pendencia_exame == 'Sim' %}badge-sim{% else %}badge-nao{% endif %}">Exame Pendente: {{ p.pendencia_exame or 'Não' }}</span>
+                <span class="badge {% if p.retorno_pendente == 'Sim' %}badge-sim{% else %}badge-nao{% endif %}">Retorno: {{ p.retorno_pendente or 'Não' }}</span>
+            </div>
+        </div>
+
+        <p style="font-size: 13px; background: white; padding: 10px; border-radius: 6px; border: 1px solid #eee; white-space: pre-line; margin: 12px 0;"><strong>Histórico / Evolução Clínica:</strong><br>{{ p.observacoes or 'Nenhuma anotação registrada.' }}</p>
+
+        <form method="POST" class="grid-form" style="align-items: end;">
+            <input type="hidden" name="paciente_id" value="{{ p.id }}">
+            <div>
+                <label>Nova Evolução / Conduta Médica</label>
+                <input type="text" name="nova_evolucao" placeholder="Adicionar nova observação ao prontuário...">
+            </div>
+            <div>
+                <label>Risco Cirúrgico</label>
+                <select name="risco_cirurgico">
+                    <option value="Baixo" {% if p.risco_cirurgico == 'Baixo' %}selected{% endif %}>Baixo</option>
+                    <option value="Moderado" {% if p.risco_cirurgico == 'Moderado' %}selected{% endif %}>Moderado</option>
+                    <option value="Alto" {% if p.risco_cirurgico == 'Alto' %}selected{% endif %}>Alto</option>
+                </select>
+            </div>
+            <div>
+                <label>Retorno Pendente?</label>
+                <select name="retorno_pendente">
+                    <option value="Não" {% if p.retorno_pendente == 'Não' %}selected{% endif %}>Não</option>
+                    <option value="Sim" {% if p.retorno_pendente == 'Sim' %}selected{% endif %}>Sim</option>
+                </select>
+            </div>
+            <div>
+                <button type="submit" class="btn-small" style="width: 100%; padding: 10px;">Atualizar Ficha</button>
+            </div>
+        </form>
+    </div>
+    {% else %}
+        <p>Nenhum paciente encontrado.</p>
+    {% endfor %}
+</div>
+{% endblock %}

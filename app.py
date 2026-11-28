@@ -1,428 +1,285 @@
-import os
+from flask import Flask, render_template, request, redirect, url_for, session, flash
 import sqlite3
 from datetime import datetime
-from flask import Flask, render_template, request, redirect, url_for, flash
 
 app = Flask(__name__)
-app.secret_key = os.environ.get("SECRET_KEY", "clinica_vida_plus_2026")
+app.secret_key = 'clinica_vida_plus_chave_segura'
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DB_PATH = os.path.join(BASE_DIR, "clinica_vida_novo.db")
+DB_NAME = 'clinica_vida_novo.db'
 
-ESPECIALIDADES_MEDICAS = [
-    "Clínica Geral",
-    "Cardiologia",
-    "Cirurgia Geral",
-    "Dermatologia",
-    "Endocrinologia",
-    "Gastroenterologia",
-    "Geriatria",
-    "Ginecologia e Obstetrícia",
-    "Medicina de Emergência / UTI",
-    "Neurologia",
-    "Oftalmologia",
-    "Oncologia",
-    "Ortopedia e Traumatologia",
-    "Otorrinolaringologia",
-    "Pediatria",
-    "Pneumologia",
-    "Psiquiatria",
-    "Urologia",
+USUARIOS_AUTORIZADOS = {
+    'admin': 'vida123',
+    'diretoria': 'admin2026'
+}
+
+ESPECIALIDADES = [
+    "Clínica Geral", "Cardiologia", "Pediatria", "Ortopedia", "Ginecologia",
+    "Dermatologia", "Neurologia", "Oftalmologia", "Psiquiatria", "Endocrinologia",
+    "Gastroenterologia", "Urologia", "Otorrinolaringologia", "Pneumologia",
+    "Nefrologia", "Reumatologia", "Oncologia", "Cirurgia Geral"
 ]
 
-
-def get_db_connection():
-    conn = sqlite3.connect(DB_PATH)
+def get_db():
+    conn = sqlite3.connect(DB_NAME)
     conn.row_factory = sqlite3.Row
     return conn
 
-
-def tabela_existe(cursor, nome_tabela):
-    cursor.execute(
-        "SELECT name FROM sqlite_master WHERE type='table' AND name=?",
-        (nome_tabela,),
-    )
-    return cursor.fetchone() is not None
-
-
-def garantir_colunas(cursor, tabela, colunas_necessarias):
-    cursor.execute(f"PRAGMA table_info({tabela})")
-    existentes = {row["name"] for row in cursor.fetchall()}
-    for coluna, definicao in colunas_necessarias.items():
-        if coluna not in existentes:
-            cursor.execute(f"ALTER TABLE {tabela} ADD COLUMN {coluna} {definicao}")
-    return existentes
-
-
-def inicializar_banco():
-    conn = get_db_connection()
-    cursor = conn.cursor()
-
-    cursor.execute("""
+def init_db():
+    conn = get_db()
+    conn.execute('''
         CREATE TABLE IF NOT EXISTS pacientes (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             nome TEXT NOT NULL,
             idade INTEGER NOT NULL,
-            telefone TEXT DEFAULT '',
-            cpf TEXT DEFAULT '',
-            especialidade TEXT DEFAULT 'Clínica Geral',
-            status_consulta TEXT DEFAULT 'Inativa',
-            pendencia_exame TEXT DEFAULT 'Não',
-            retorno_pendente TEXT DEFAULT 'Não',
-            urgencia TEXT DEFAULT 'Não',
-            samu TEXT DEFAULT 'Não',
-            risco_cirurgico TEXT DEFAULT 'Baixo',
-            evolucao TEXT DEFAULT 'Paciente estável em acompanhamento.',
-            data_cadastro TEXT DEFAULT ''
+            telefone TEXT,
+            cpf TEXT,
+            especialidade TEXT,
+            status_consulta TEXT,
+            risco_cirurgico TEXT,
+            pendencia_exame TEXT,
+            retorno_pendente TEXT,
+            urgencia TEXT,
+            samu_acionado TEXT,
+            observacoes TEXT,
+            data_cadastro TEXT DEFAULT CURRENT_DATE
         )
-    """)
-
-    garantir_colunas(cursor, "pacientes", {
-        "telefone": "TEXT DEFAULT ''",
-        "cpf": "TEXT DEFAULT ''",
-        "especialidade": "TEXT DEFAULT 'Clínica Geral'",
-        "status_consulta": "TEXT DEFAULT 'Inativa'",
-        "pendencia_exame": "TEXT DEFAULT 'Não'",
-        "retorno_pendente": "TEXT DEFAULT 'Não'",
-        "urgencia": "TEXT DEFAULT 'Não'",
-        "samu": "TEXT DEFAULT 'Não'",
-        "risco_cirurgico": "TEXT DEFAULT 'Baixo'",
-        "evolucao": "TEXT DEFAULT 'Paciente estável em acompanhamento.'",
-        "data_cadastro": "TEXT DEFAULT ''",
-    })
-
-    cursor.execute("""
-        CREATE TABLE IF NOT EXISTS exames_lab (
+    ''')
+    conn.execute('''
+        CREATE TABLE IF NOT EXISTS consultas (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
-            paciente_id INTEGER,
-            paciente_nome TEXT NOT NULL,
+            paciente_id INTEGER NOT NULL,
+            especialidade TEXT NOT NULL,
+            data_consulta TEXT NOT NULL,
+            horario TEXT NOT NULL,
+            status TEXT DEFAULT 'Agendada',
+            observacoes TEXT,
+            FOREIGN KEY (paciente_id) REFERENCES pacientes (id)
+        )
+    ''')
+    conn.execute('''
+        CREATE TABLE IF NOT EXISTS exames (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            paciente_id INTEGER NOT NULL,
             tipo_exame TEXT NOT NULL,
+            data_solicitacao TEXT NOT NULL,
             status TEXT DEFAULT 'Pendente',
-            resultado TEXT DEFAULT 'Aguardando análise',
-            data_solicitacao TEXT DEFAULT ''
+            resultado TEXT,
+            FOREIGN KEY (paciente_id) REFERENCES pacientes (id)
         )
-    """)
-
+    ''')
     conn.commit()
     conn.close()
 
+init_db()
 
-def gerar_tabela_verdade():
-    tabela = []
-    for a in [False, True]:          # A = Agendamento
-        for b in [False, True]:      # B = Documentos OK
-            for c in [False, True]:  # C = Médico Disponível
-                for d in [False, True]:  # D = Pagamento em Dia
-                    normal_ok = a and b and c and d
-                    emergencia_ok = c and (b or d)
-                    tabela.append({
-                        "A": "V" if a else "F",
-                        "B": "V" if b else "F",
-                        "C": "V" if c else "F",
-                        "D": "V" if d else "F",
-                        "normal": "LIBERADO" if normal_ok else "NEGADO",
-                        "emergencia": "LIBERADO" if emergencia_ok else "NEGADO",
-                    })
-    return tabela
+# Disponibiliza o contador de fichas em todas as páginas
+@app.context_processor
+def inject_globals():
+    conn = get_db()
+    try:
+        total = conn.execute('SELECT COUNT(*) FROM pacientes').fetchone()[0]
+    except Exception:
+        total = 0
+    conn.close()
+    return dict(total_pacientes_nav=total)
 
-
-def calcular_estatisticas(pacientes, exames):
-    total = len(pacientes)
-    exames_lab_pendentes = sum(
-        1 for e in exames if str(e.get("status", "")).strip().lower() == "pendente"
-    )
-
-    if total == 0:
-        return {
-            "total_pacientes": 0,
-            "consultas_ativas": 0,
-            "exames_lab_pendentes": exames_lab_pendentes,
-            "idade_media": "0.0 anos",
-            "pendencia_exame": 0,
-            "retorno_pendente": 0,
-            "urgencia_emergencia": 0,
-            "samu_acionado": 0,
-            "mais_novo_velho": "0a / 0a",
-            "nomes_extremos": "Nenhum registro",
-        }
-
-    idades = [int(p["idade"]) for p in pacientes if p.get("idade") is not None]
-    media = sum(idades) / len(idades) if idades else 0.0
-
-    mais_novo = min(pacientes, key=lambda p: int(p.get("idade") or 0))
-    mais_velho = max(pacientes, key=lambda p: int(p.get("idade") or 0))
-
-    def eh_sim(valor):
-        return str(valor or "").strip().lower() in ("sim", "1", "true", "s", "ativa")
-
-    consultas_ativas = sum(
-        1 for p in pacientes
-        if str(p.get("status_consulta") or "").strip().lower() in ("ativa", "agendada", "sim", "1")
-    )
-    pendencia_exame = sum(1 for p in pacientes if eh_sim(p.get("pendencia_exame")))
-    retorno_pendente = sum(1 for p in pacientes if eh_sim(p.get("retorno_pendente")))
-    urgencia_emergencia = sum(1 for p in pacientes if eh_sim(p.get("urgencia")))
-    samu_acionado = sum(1 for p in pacientes if eh_sim(p.get("samu")))
-
-    return {
-        "total_pacientes": total,
-        "consultas_ativas": consultas_ativas,
-        "exames_lab_pendentes": exames_lab_pendentes,
-        "idade_media": f"{media:.1f} anos",
-        "pendencia_exame": pendencia_exame,
-        "retorno_pendente": retorno_pendente,
-        "urgencia_emergencia": urgencia_emergencia,
-        "samu_acionado": samu_acionado,
-        "mais_novo_velho": f"{mais_novo['idade']}a / {mais_velho['idade']}a",
-        "nomes_extremos": f"{mais_novo['nome']} | {mais_velho['nome']}",
-    }
-
-
-@app.route("/", methods=["GET"])
+@app.route('/')
 def index():
-    inicializar_banco()
-    conn = get_db_connection()
-    pacientes = [dict(row) for row in conn.execute("SELECT * FROM pacientes ORDER BY id ASC").fetchall()]
-    exames = [dict(row) for row in conn.execute("SELECT * FROM exames_lab ORDER BY id DESC").fetchall()]
+    return redirect(url_for('cadastro_paciente'))
+
+# 1. CADASTRAR PACIENTE (PÁGINA EXCLUSIVA)
+@app.route('/cadastro', methods=['GET', 'POST'])
+def cadastro_paciente():
+    conn = get_db()
+    if request.method == 'POST':
+        nome = request.form['nome']
+        idade = request.form['idade']
+        telefone = request.form.get('telefone', '')
+        cpf = request.form.get('cpf', '')
+        risco = request.form.get('risco_cirurgico', 'Baixo')
+        urgencia = request.form.get('urgencia', 'Não')
+        samu = request.form.get('samu_acionado', 'Não')
+        obs = request.form.get('observacoes', '')
+        data_hoje = datetime.now().strftime('%Y-%m-%d')
+
+        conn.execute('''
+            INSERT INTO pacientes (nome, idade, telefone, cpf, risco_cirurgico, pendencia_exame, retorno_pendente, urgencia, samu_acionado, observacoes, data_cadastro)
+            VALUES (?, ?, ?, ?, ?, 'Não', 'Não', ?, ?, ?, ?)
+        ''', (nome, idade, telefone, cpf, risco, urgencia, samu, obs, data_hoje))
+        conn.commit()
+        conn.close()
+        flash('Paciente cadastrado com sucesso!', 'sucesso')
+        return redirect(url_for('cadastro_paciente'))
+
     conn.close()
+    return render_template('cadastro.html', active_tab='cadastro')
 
-    stats = calcular_estatisticas(pacientes, exames)
-    aba_ativa = request.args.get("aba", "estatisticas")
+# 2. MARCAÇÃO DE CONSULTAS (PÁGINA EXCLUSIVA)
+@app.route('/consultas', methods=['GET', 'POST'])
+def marcar_consultas():
+    conn = get_db()
+    if request.method == 'POST':
+        paciente_id = request.form['paciente_id']
+        especialidade = request.form['especialidade']
+        data_consulta = request.form['data_consulta']
+        horario = request.form['horario']
+        status = request.form.get('status', 'Agendada')
+        obs = request.form.get('observacoes', '')
 
-    return render_template(
-        "index.html",
-        stats=stats,
-        pacientes=pacientes,
-        exames=exames,
-        especialidades=ESPECIALIDADES_MEDICAS,
-        tabela_verdade=gerar_tabela_verdade(),
-        resultado_acesso=None,
-        aba_ativa=aba_ativa,
-    )
+        conn.execute('''
+            INSERT INTO consultas (paciente_id, especialidade, data_consulta, horario, status, observacoes)
+            VALUES (?, ?, ?, ?, ?, ?)
+        ''', (paciente_id, especialidade, data_consulta, horario, status, obs))
+        conn.commit()
+        flash('Consulta agendada com sucesso!', 'sucesso')
+        return redirect(url_for('marcar_consultas'))
 
-
-@app.route("/cadastrar_paciente", methods=["POST"])
-def cadastrar_paciente():
-    nome = request.form.get("nome", "").strip()
-    idade = request.form.get("idade", 0, type=int)
-    telefone = request.form.get("telefone", "").strip()
-    cpf = request.form.get("cpf", "").strip()
-    especialidade = request.form.get("especialidade", "Clínica Geral")
-    status_consulta = request.form.get("status_consulta", "Ativa")
-    pendencia_exame = request.form.get("pendencia_exame", "Não")
-    retorno_pendente = request.form.get("retorno_pendente", "Não")
-    urgencia = request.form.get("urgencia", "Não")
-    samu = request.form.get("samu", "Não")
-    risco_cirurgico = request.form.get("risco_cirurgico", "Baixo")
-    evolucao = request.form.get("evolucao", "").strip() or "Cadastro inicial realizado."
-    data_cadastro = datetime.now().strftime("%Y-%m-%d %H:%M")
-
-    if not nome or idade <= 0:
-        flash("Informe um nome válido e uma idade maior que zero.", "erro")
-        return redirect(url_for("index", aba="cadastrar"))
-
-    conn = get_db_connection()
-    conn.execute("""
-        INSERT INTO pacientes (
-            nome, idade, telefone, cpf, especialidade, status_consulta,
-            pendencia_exame, retorno_pendente, urgencia, samu, risco_cirurgico,
-            evolucao, data_cadastro
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    """, (
-        nome, idade, telefone, cpf, especialidade, status_consulta,
-        pendencia_exame, retorno_pendente, urgencia, samu, risco_cirurgico,
-        evolucao, data_cadastro
-    ))
-    conn.commit()
+    pacientes = conn.execute('SELECT id, nome, cpf FROM pacientes ORDER BY nome').fetchall()
+    consultas = conn.execute('''
+        SELECT c.*, p.nome as paciente_nome 
+        FROM consultas c 
+        JOIN pacientes p ON c.paciente_id = p.id 
+        ORDER BY c.data_consulta DESC, c.horario ASC
+    ''').fetchall()
     conn.close()
+    return render_template('consultas.html', pacientes=pacientes, consultas=consultas, especialidades=ESPECIALIDADES, active_tab='consultas')
 
-    flash(f"Paciente {nome} cadastrado com sucesso!", "sucesso")
-    return redirect(url_for("index", aba="estatisticas"))
+# 3. FICHAS & HISTÓRICO CLÍNICO
+@app.route('/fichas', methods=['GET', 'POST'])
+def fichas_historico():
+    conn = get_db()
+    if request.method == 'POST':
+        paciente_id = request.form['paciente_id']
+        nova_evolucao = request.form.get('nova_evolucao', '').strip()
+        risco_cirurgico = request.form.get('risco_cirurgico')
+        retorno_pendente = request.form.get('retorno_pendente')
 
+        paciente = conn.execute('SELECT observacoes FROM pacientes WHERE id = ?', (paciente_id,)).fetchone()
+        obs_atual = paciente['observacoes'] or ''
 
-@app.route("/atualizar_consulta", methods=["POST"])
-def atualizar_consulta():
-    paciente_id = request.form.get("paciente_id", type=int)
-    especialidade = request.form.get("especialidade", "Clínica Geral")
-    status_consulta = request.form.get("status_consulta", "Ativa")
-    risco_cirurgico = request.form.get("risco_cirurgico", "Baixo")
-    urgencia = request.form.get("urgencia", "Não")
-    samu = request.form.get("samu", "Não")
-    pendencia_exame = request.form.get("pendencia_exame", "Não")
-    retorno_pendente = request.form.get("retorno_pendente", "Não")
-    nova_evolucao = request.form.get("evolucao", "").strip()
+        if nova_evolucao:
+            carimbo = datetime.now().strftime('%d/%m/%Y %H:%M')
+            obs_atual = f"{obs_atual}\n[{carimbo}] {nova_evolucao}".strip()
 
-    conn = get_db_connection()
-    atual = conn.execute("SELECT evolucao FROM pacientes WHERE id = ?", (paciente_id,)).fetchone()
-    historico_anterior = atual["evolucao"] if atual and atual["evolucao"] else ""
-
-    if nova_evolucao:
-        carimbo = datetime.now().strftime("%d/%m/%Y %H:%M")
-        entrada = f"[{carimbo} - {especialidade}] {nova_evolucao}"
-        evolucao_final = f"{entrada}\n\n{historico_anterior}".strip()
-    else:
-        evolucao_final = historico_anterior
-
-    conn.execute("""
-        UPDATE pacientes
-        SET especialidade = ?, status_consulta = ?, risco_cirurgico = ?,
-            urgencia = ?, samu = ?, pendencia_exame = ?, retorno_pendente = ?,
-            evolucao = ?
-        WHERE id = ?
-    """, (
-        especialidade, status_consulta, risco_cirurgico,
-        urgencia, samu, pendencia_exame, retorno_pendente,
-        evolucao_final, paciente_id
-    ))
-    conn.commit()
-    conn.close()
-
-    flash("Consulta e histórico clínico atualizados com sucesso!", "sucesso")
-    return redirect(url_for("index", aba="fichas"))
-
-
-@app.route("/acionar_samu", methods=["POST"])
-def acionar_samu():
-    paciente_id = request.form.get("paciente_id", type=int)
-    tipo_ocorrencia = request.form.get("tipo_ocorrencia", "Emergência Clínica").strip()
-    viatura = request.form.get("viatura", "USA - Unidade de Suporte Avançado (UTI Móvel)")
-    observacao_samu = request.form.get("observacao_samu", "").strip()
-
-    conn = get_db_connection()
-    paciente = conn.execute("SELECT * FROM pacientes WHERE id = ?", (paciente_id,)).fetchone()
-
-    if paciente:
-        carimbo = datetime.now().strftime("%d/%m/%Y %H:%M")
-        historico_anterior = paciente["evolucao"] or ""
-        detalhe = f" — {observacao_samu}" if observacao_samu else ""
-        registro_samu = (
-            f"[🚑 SAMU 192 ACIONADO - {carimbo}] Ocorrência: {tipo_ocorrencia} | "
-            f"Viatura despachada: {viatura}{detalhe}. Paciente sinalizado em Urgência/Emergência."
-        )
-        evolucao_final = f"{registro_samu}\n\n{historico_anterior}".strip()
-
-        conn.execute("""
-            UPDATE pacientes
-            SET samu = 'Sim',
-                urgencia = 'Sim',
-                status_consulta = 'Ativa',
-                risco_cirurgico = 'Alto',
-                evolucao = ?
+        conn.execute('''
+            UPDATE pacientes 
+            SET observacoes = ?, risco_cirurgico = ?, retorno_pendente = ?
             WHERE id = ?
-        """, (evolucao_final, paciente_id))
+        ''', (obs_atual, risco_cirurgico, retorno_pendente, paciente_id))
         conn.commit()
-        flash(f"🚑 SAMU 192 acionado para {paciente['nome']} ({viatura})!", "samu")
+        flash('Prontuário e evolução clínica atualizados!', 'sucesso')
+        return redirect(url_for('fichas_historico'))
+
+    busca = request.args.get('busca', '').strip()
+    if busca:
+        pacientes = conn.execute('''
+            SELECT * FROM pacientes 
+            WHERE nome LIKE ? OR cpf LIKE ? 
+            ORDER BY id DESC
+        ''', (f'%{busca}%', f'%{busca}%')).fetchall()
+    else:
+        pacientes = conn.execute('SELECT * FROM pacientes ORDER BY id DESC').fetchall()
 
     conn.close()
-    return redirect(url_for("index", aba="fichas"))
+    return render_template('fichas.html', pacientes=pacientes, busca=busca, active_tab='fichas')
 
+# 4. LABORATÓRIO
+@app.route('/laboratorio', methods=['GET', 'POST'])
+def laboratorio():
+    conn = get_db()
+    if request.method == 'POST':
+        paciente_id = request.form['paciente_id']
+        tipo_exame = request.form['tipo_exame']
+        data_hoje = datetime.now().strftime('%d/%m/%Y')
 
-@app.route("/alternar_campo/<int:paciente_id>/<campo>", methods=["POST"])
-def alternar_campo(paciente_id, campo):
-    campos_permitidos = {"samu", "urgencia", "pendencia_exame", "retorno_pendente", "status_consulta"}
-    if campo not in campos_permitidos:
-        return redirect(url_for("index", aba="fichas"))
+        conn.execute('''
+            INSERT INTO exames (paciente_id, tipo_exame, data_solicitacao, status, resultado)
+            VALUES (?, ?, ?, 'Pendente', '')
+        ''', (paciente_id, tipo_exame, data_hoje))
 
-    conn = get_db_connection()
-    row = conn.execute(f"SELECT {campo} FROM pacientes WHERE id = ?", (paciente_id,)).fetchone()
-    if row:
-        valor_atual = str(row[campo] or "").strip()
-        if campo == "status_consulta":
-            novo_valor = "Concluída" if valor_atual == "Ativa" else "Ativa"
-        else:
-            novo_valor = "Não" if valor_atual == "Sim" else "Sim"
-        conn.execute(f"UPDATE pacientes SET {campo} = ? WHERE id = ?", (novo_valor, paciente_id))
-        conn.commit()
-    conn.close()
-    return redirect(url_for("index", aba="fichas"))
-
-
-@app.route("/excluir_paciente/<int:paciente_id>", methods=["POST"])
-def excluir_paciente(paciente_id):
-    conn = get_db_connection()
-    conn.execute("DELETE FROM pacientes WHERE id = ?", (paciente_id,))
-    conn.commit()
-    conn.close()
-    flash("Registro do paciente removido.", "sucesso")
-    return redirect(url_for("index", aba="fichas"))
-
-
-@app.route("/registrar_exame", methods=["POST"])
-def registrar_exame():
-    paciente_id = request.form.get("paciente_id", type=int)
-    tipo_exame = request.form.get("tipo_exame", "").strip()
-    data_solicitacao = datetime.now().strftime("%Y-%m-%d %H:%M")
-
-    conn = get_db_connection()
-    paciente = conn.execute("SELECT nome FROM pacientes WHERE id = ?", (paciente_id,)).fetchone()
-    if paciente and tipo_exame:
-        conn.execute("""
-            INSERT INTO exames_lab (paciente_id, paciente_nome, tipo_exame, status, resultado, data_solicitacao)
-            VALUES (?, ?, ?, 'Pendente', 'Aguardando análise', ?)
-        """, (paciente_id, paciente["nome"], tipo_exame, data_solicitacao))
         conn.execute("UPDATE pacientes SET pendencia_exame = 'Sim' WHERE id = ?", (paciente_id,))
         conn.commit()
-        flash(f"Exame '{tipo_exame}' solicitado para {paciente['nome']}.", "sucesso")
+        flash('Exame laboratorial solicitado!', 'sucesso')
+        return redirect(url_for('laboratorio'))
+
+    pacientes = conn.execute('SELECT id, nome, cpf FROM pacientes ORDER BY nome').fetchall()
+    exames = conn.execute('''
+        SELECT e.*, p.nome as paciente_nome 
+        FROM exames e 
+        JOIN pacientes p ON e.paciente_id = p.id 
+        ORDER BY e.id DESC
+    ''').fetchall()
     conn.close()
-    return redirect(url_for("index", aba="laboratorio"))
+    return render_template('laboratorio.html', pacientes=pacientes, exames=exames, active_tab='laboratorio')
 
-
-@app.route("/concluir_exame/<int:exame_id>", methods=["POST"])
+@app.route('/laboratorio/concluir/<int:exame_id>', methods=['POST'])
 def concluir_exame(exame_id):
-    resultado = request.form.get("resultado", "").strip() or "Normal / Sem alterações"
-    conn = get_db_connection()
-    conn.execute("""
-        UPDATE exames_lab
-        SET status = 'Concluído', resultado = ?
-        WHERE id = ?
-    """, (resultado, exame_id))
-    conn.commit()
+    resultado = request.form.get('resultado', 'Normal / Sem alterações')
+    conn = get_db()
+    exame = conn.execute('SELECT paciente_id FROM exames WHERE id = ?', (exame_id,)).fetchone()
+    if exame:
+        conn.execute("UPDATE exames SET status = 'Concluído', resultado = ? WHERE id = ?", (resultado, exame_id))
+        pendentes = conn.execute("SELECT COUNT(*) FROM exames WHERE paciente_id = ? AND status = 'Pendente'", (exame['paciente_id'],)).fetchone()[0]
+        if pendentes == 0:
+            conn.execute("UPDATE pacientes SET pendencia_exame = 'Não' WHERE id = ?", (exame['paciente_id'],))
+        conn.commit()
+        flash('Resultado laboratorial registrado!', 'sucesso')
     conn.close()
-    flash("Resultado laboratorial registrado.", "sucesso")
-    return redirect(url_for("index", aba="laboratorio"))
+    return redirect(url_for('laboratorio'))
 
+# ESTATÍSTICAS COM GRÁFICO LINEAR
+@app.route('/estatisticas')
+def estatisticas():
+    conn = get_db()
+    total_pacientes = conn.execute('SELECT COUNT(*) FROM pacientes').fetchone()[0]
+    total_consultas = conn.execute('SELECT COUNT(*) FROM consultas').fetchone()[0]
+    urgencias = conn.execute("SELECT COUNT(*) FROM pacientes WHERE urgencia = 'Sim'").fetchone()[0]
+    exames_pendentes = conn.execute("SELECT COUNT(*) FROM exames WHERE status = 'Pendente'").fetchone()[0]
 
-@app.route("/verificar_acesso", methods=["POST"])
-def verificar_acesso():
-    inicializar_banco()
-    conn = get_db_connection()
-    pacientes = [dict(row) for row in conn.execute("SELECT * FROM pacientes ORDER BY id ASC").fetchall()]
-    exames = [dict(row) for row in conn.execute("SELECT * FROM exames_lab ORDER BY id DESC").fetchall()]
+    dados_grafico = conn.execute('''
+        SELECT data_consulta, COUNT(*) as qtd 
+        FROM consultas 
+        GROUP BY data_consulta 
+        ORDER BY data_consulta ASC
+    ''').fetchall()
     conn.close()
 
-    tipo = request.form.get("tipo_atendimento", "normal")
-    a = request.form.get("agendamento") == "on"
-    b = request.form.get("documentos") == "on"
-    c = request.form.get("medico") == "on"
-    d = request.form.get("pagamento") == "on"
-
-    if tipo == "normal":
-        liberado = a and b and c and d
-        regra = "Consulta Normal: exige (A ∧ B ∧ C ∧ D)"
-    else:
-        liberado = c and (b or d)
-        regra = "Emergência: exige C ∧ (B ∨ D)"
-
-    resultado_acesso = {
-        "liberado": liberado,
-        "titulo": "ATENDIMENTO LIBERADO" if liberado else "ATENDIMENTO NEGADO",
-        "regra": regra,
-        "detalhes": f"Agendamento={'Sim' if a else 'Não'} | Documentos={'Sim' if b else 'Não'} | Médico={'Sim' if c else 'Não'} | Pagamento={'Sim' if d else 'Não'}",
-    }
+    labels = [row['data_consulta'] for row in dados_grafico] or ['25/11', '26/11', '27/11', '28/11']
+    valores = [row['qtd'] for row in dados_grafico] or [2, 5, 3, 7]
 
     return render_template(
-        "index.html",
-        stats=calcular_estatisticas(pacientes, exames),
-        pacientes=pacientes,
-        exames=exames,
-        especialidades=ESPECIALIDADES_MEDICAS,
-        tabela_verdade=gerar_tabela_verdade(),
-        resultado_acesso=resultado_acesso,
-        aba_ativa="acesso",
+        'estatisticas.html',
+        total_pacientes=total_pacientes,
+        total_consultas=total_consultas,
+        urgencias=urgencias,
+        exames_pendentes=exames_pendentes,
+        labels=labels,
+        valores=valores,
+        active_tab='estatisticas'
     )
 
+# 5. CONTROLE DE ACESSO RESTRITO
+@app.route('/controle-acesso', methods=['GET', 'POST'])
+def controle_acesso():
+    if request.method == 'POST':
+        usuario = request.form.get('usuario')
+        senha = request.form.get('senha')
+        if usuario in USUARIOS_AUTORIZADOS and USUARIOS_AUTORIZADOS[usuario] == senha:
+            session['autorizado_acesso'] = True
+            session['usuario_logado'] = usuario
+            flash('Acesso autorizado!', 'sucesso')
+        else:
+            flash('Usuário ou senha inválidos. Acesso negado.', 'erro')
+        return redirect(url_for('controle_acesso'))
 
-if __name__ == "__main__":
-    inicializar_banco()
-    port = int(os.environ.get("PORT", 5000))
-    app.run(host="0.0.0.0", port=port, debug=True)
+    autorizado = session.get('autorizado_acesso', False)
+    return render_template('controle_acesso.html', autorizado=autorizado, active_tab='acesso')
+
+@app.route('/logout-acesso')
+def logout_acesso():
+    session.pop('autorizado_acesso', None)
+    session.pop('usuario_logado', None)
+    return redirect(url_for('controle_acesso'))
+
+if __name__ == '__main__':
+    app.run(debug=True)

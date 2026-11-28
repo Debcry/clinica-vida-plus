@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card">
+    <h2 class="section-title">1. Cadastrar Novo Paciente (Total na base: {{ total_pacientes }})</h2>
+    <form method="POST">
+        <div class="grid-form">
+            <div>
+                <label>Nome Completo *</label>
+                <input type="text" name="nome" placeholder="Ex: Ana Paula Silva" required>
+            </div>
+            <div>
+                <label>Idade *</label>
+                <input type="number" name="idade" placeholder="Ex: 34" required>
+            </div>
+            <div>
+                <label>Telefone</label>
+                <input type="text" name="telefone" placeholder="(31) 99999-9999">
+            </div>
+            <div>
+                <label>CPF</label>
+                <input type="text" name="cpf" placeholder="000.000.000-00">
+            </div>
+            <div>
+                <label>Risco Cirúrgico</label>
+                <select name="risco_cirurgico">
+                    <option value="Baixo">Baixo</option>
+                    <option value="Moderado">Moderado</option>
+                    <option value="Alto">Alto</option>
+                </select>
+            </div>
+            <div>
+                <label>Urgência / Emergência?</label>
+                <select name="urgencia">
+                    <option value="Não">Não</option>
+                    <option value="Sim">Sim</option>
+                </select>
+            </div>
+            <div>
+                <label>SAMU Acionado?</label>
+                <select name="samu_acionado">
+                    <option value="Não">Não</option>
+                    <option value="Sim">Sim</option>
+                </select>
+            </div>
+        </div>
+        <div style="margin-top: 15px;">
+            <label>Evolução Clínica / Triagem Inicial</label>
+            <textarea name="observacoes" rows="3" placeholder="Descreva sintomas ou histórico inicial do paciente..."></textarea>
+        </div>
+        <button type="submit" class="btn-primary">Salvar Paciente</button>
+    </form>
+</div>
+{% endblock %}

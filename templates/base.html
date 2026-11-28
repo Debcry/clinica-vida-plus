@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema Clínica Vida+</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f4f3; margin: 0; padding: 15px; }
+        
+        /* Cabeçalho */
+        .header { background-color: #0b6e5b; color: white; padding: 20px 25px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; gap: 15px; }
+        .header h1 { margin: 0; font-size: 24px; letter-spacing: 1px; }
+        .header p { margin: 5px 0 0; font-size: 13px; opacity: 0.9; }
+        .header-right { display: flex; gap: 12px; align-items: center; }
+        .clock-box { background: rgba(255,255,255,0.15); padding: 8px 14px; border-radius: 6px; font-size: 13px; white-space: nowrap; }
+        .btn-samu { background-color: #e53935; color: white; border: 2px solid #ffcdd2; padding: 10px 18px; border-radius: 8px; font-weight: bold; cursor: pointer; white-space: nowrap; }
+        
+        /* Navegação */
+        .nav-bar { background: white; padding: 12px 20px; border-radius: 10px; margin-top: 15px; display: flex; flex-wrap: wrap; gap: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .nav-btn { padding: 10px 16px; border-radius: 6px; text-decoration: none; color: #333; border: 1px solid #ddd; font-size: 14px; font-weight: 500; text-align: center; }
+        .nav-btn.active { background-color: #0b6e5b; color: white; border-color: #0b6e5b; }
+        
+        /* Cards e Formulários */
+        .card { background: white; padding: 25px; border-radius: 10px; margin-top: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .section-title { color: #0b6e5b; font-size: 18px; font-weight: bold; margin: 0 0 15px; text-transform: uppercase; }
+        .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; }
+        label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px; color: #333; }
+        input, select, textarea { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; }
+        .btn-primary { background-color: #0b6e5b; color: white; border: none; padding: 12px 24px; border-radius: 6px; font-weight: bold; cursor: pointer; margin-top: 15px; font-size: 15px; }
+        .btn-small { background-color: #0b6e5b; color: white; border: none; padding: 8px 14px; border-radius: 5px; font-weight: bold; cursor: pointer; font-size: 13px; }
+        .btn-danger { background-color: #c62828; color: white; border: none; padding: 8px 16px; border-radius: 6px; font-weight: bold; cursor: pointer; text-decoration: none; font-size: 13px; }
+        
+        /* Alertas, Tabelas e Badges */
+        .alert { padding: 12px; border-radius: 6px; margin-top: 15px; font-weight: bold; }
+        .alert-sucesso { background: #d4edda; color: #155724; }
+        .alert-erro { background: #f8d7da; color: #721c24; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { padding: 10px; border-bottom: 1px solid #eee; text-align: left; font-size: 14px; }
+        th { background-color: #f8f9fa; color: #0b6e5b; }
+        .badge { padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; display: inline-block; margin-bottom: 4px; }
+        .badge-sim { background: #ffebee; color: #c62828; }
+        .badge-nao { background: #e8f5e9; color: #2e7d32; }
+
+        /* ================= OTIMIZAÇÃO MOBILE ================= */
+        @media (max-width: 768px) {
+            body { padding: 10px; }
+
+            .header {
+                flex-direction: column;
+                align-items: stretch;
+                text-align: center;
+                padding: 16px;
+            }
+            .header h1 { font-size: 19px; }
+            .header p { font-size: 12px; }
+            .header-right {
+                flex-direction: column;
+                width: 100%;
+            }
+            .clock-box, .btn-samu {
+                width: 100%;
+                text-align: center;
+                padding: 12px;
+            }
+
+            .nav-bar {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                padding: 10px;
+                gap: 8px;
+            }
+            .nav-btn {
+                padding: 12px 8px;
+                font-size: 13px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .card { padding: 16px; }
+            .section-title { font-size: 16px; }
+            .grid-form { grid-template-columns: 1fr; gap: 12px; }
+
+            /* Evita zoom automático no celular e facilita o toque */
+            input, select, textarea {
+                font-size: 16px;
+                min-height: 44px;
+            }
+            .btn-primary, .btn-small, .btn-danger {
+                width: 100%;
+                min-height: 44px;
+                font-size: 15px;
+            }
+
+            /* Rolagem horizontal suave para tabelas não quebrarem a tela */
+            table {
+                display: block;
+                overflow-x: auto;
+                white-space: nowrap;
+            }
+
+            /* Garante boa altura para o gráfico linear no celular */
+            canvas {
+                min-height: 220px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div>
+            <h1>=== SISTEMA CLÍNICA VIDA+ ===</h1>
+            <p>Prontuário Eletrônico, Consultas, 18 Especialidades, Laboratório, Risco Cirúrgico e Central SAMU 192</p>
+        </div>
+        <div class="header-right">
+            <div class="clock-box" id="relogio"></div>
+            <button class="btn-samu" onclick="alert('🚨 CENTRAL SAMU 192 ACIONADA! Equipe de emergência notificada.')">🚑 ACIONAR SAMU 192</button>
+        </div>
+    </div>
+
+    <div class="nav-bar">
+        <a href="{{ url_for('estatisticas') }}" class="nav-btn {% if active_tab == 'estatisticas' %}active{% endif %}">📊 Estatísticas</a>
+        <a href="{{ url_for('cadastro_paciente') }}" class="nav-btn {% if active_tab == 'cadastro' %}active{% endif %}">1. Cadastrar Paciente</a>
+        <a href="{{ url_for('marcar_consultas') }}" class="nav-btn {% if active_tab == 'consultas' %}active{% endif %}">2. Consultas</a>
+        <a href="{{ url_for('fichas_historico') }}" class="nav-btn {% if active_tab == 'fichas' %}active{% endif %}">3. Fichas ({{ total_pacientes_nav }})</a>
+        <a href="{{ url_for('laboratorio') }}" class="nav-btn {% if active_tab == 'laboratorio' %}active{% endif %}">4. Laboratório</a>
+        <a href="{{ url_for('controle_acesso') }}" class="nav-btn {% if active_tab == 'acesso' %}active{% endif %}">5. Acesso 🔒</a>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}

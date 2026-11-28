@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="grid-form" style="margin-top: 15px;">
+    <div class="card" style="margin-top: 0;">
+        <label>Total de Pacientes</label>
+        <h2 style="color: #0b6e5b; margin: 5px 0 0;">{{ total_pacientes }}</h2>
+    </div>
+    <div class="card" style="margin-top: 0;">
+        <label>Consultas Marcadas</label>
+        <h2 style="color: #0b6e5b; margin: 5px 0 0;">{{ total_consultas }}</h2>
+    </div>
+    <div class="card" style="margin-top: 0;">
+        <label>Atendimentos de Urgência</label>
+        <h2 style="color: #e53935; margin: 5px 0 0;">{{ urgencias }}</h2>
+    </div>
+</div>
+
+<div class="card">
+    <h2 class="section-title">Evolução de Consultas (Gráfico Linear)</h2>
+    <canvas id="graficoLinear" height="95"></canvas>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const ctx = document.getElementById('graficoLinear').getContext('2d');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: {{ labels | tojson }},
+            datasets: [{
+                label: 'Consultas por Data',
+                data: {{ valores | tojson }},
+                borderColor: '#0b6e5b',
+                backgroundColor: 'rgba(11, 110, 91, 0.15)',
+                borderWidth: 3,
+                pointBackgroundColor: '#0b6e5b',
+                pointRadius: 5,
+                fill: true,
+                tension: 0.3
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: { beginAtZero: true, ticks: { stepSize: 1 } }
+            }
+        }
+    });
+</script>
+{% endblock %}

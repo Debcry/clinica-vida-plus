@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card">
+    <h2 class="section-title">2. Marcação de Consultas & Especialidades</h2>
+    <form method="POST">
+        <div class="grid-form">
+            <div>
+                <label>Paciente Cadastrado *</label>
+                <select name="paciente_id" required>
+                    <option value="">-- Selecione o paciente --</option>
+                    {% for p in pacientes %}
+                        <option value="{{ p.id }}">{{ p.nome }} {% if p.cpf %}({{ p.cpf }}){% endif %}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label>Especialidade Médica *</label>
+                <select name="especialidade" required>
+                    {% for esp in especialidades %}
+                        <option value="{{ esp }}">{{ esp }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label>Data da Consulta *</label>
+                <input type="date" name="data_consulta" required>
+            </div>
+            <div>
+                <label>Horário *</label>
+                <input type="time" name="horario" required>
+            </div>
+            <div>
+                <label>Status</label>
+                <select name="status">
+                    <option value="Agendada">Agendada</option>
+                    <option value="Confirmada">Confirmada</option>
+                    <option value="Concluída">Concluída</option>
+                    <option value="Cancelada">Cancelada</option>
+                </select>
+            </div>
+            <div>
+                <label>Observações da Consulta</label>
+                <input type="text" name="observacoes" placeholder="Ex: Retorno ou exame">
+            </div>
+        </div>
+        <button type="submit" class="btn-primary">Agendar Consulta</button>
+    </form>
+</div>
+
+<div class="card">
+    <h2 class="section-title">Consultas Agendadas ({{ consultas|length }})</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Paciente</th>
+                <th>Especialidade</th>
+                <th>Data</th>
+                <th>Horário</th>
+                <th>Status</th>
+                <th>Observações</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for c in consultas %}
+            <tr>
+                <td>{{ c.paciente_nome }}</td>
+                <td>{{ c.especialidade }}</td>
+                <td>{{ c.data_consulta }}</td>
+                <td>{{ c.horario }}</td>
+                <td><strong>{{ c.status }}</strong></td>
+                <td>{{ c.observacoes or '-' }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6">Nenhuma consulta agendada ainda.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
