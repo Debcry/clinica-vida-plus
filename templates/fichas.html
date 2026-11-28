@@ -1,7 +1,15 @@
 {% extends 'base.html' %}
 {% block content %}
 <div class="card">
-    <h2 class="section-title">3. Fichas & Histórico Clínico ({{ pacientes|length }})</h2>
+    <h2 class="section-title">3. Fichas & Histórico ({{ pacientes|length }})</h2>
+
+    {% if not autorizado_global %}
+    <div class="alert alert-erro" style="margin-bottom: 15px;">
+        🔒 Modo somente leitura. Para modificar ou excluir informações de pacientes, faça login em 
+        <a href="{{ url_for('controle_acesso') }}" style="color: #721c24; text-decoration: underline;">5. Acesso 🔒</a> (Natyally Ferreira).
+    </div>
+    {% endif %}
+
     <form method="GET" style="display: flex; gap: 10px; max-width: 500px; margin-bottom: 20px;">
         <input type="text" name="busca" value="{{ busca }}" placeholder="Buscar por nome ou CPF...">
         <button type="submit" class="btn-small">Buscar</button>
@@ -18,19 +26,35 @@
                 <span style="color: #555; font-size: 13px;"> | Idade: {{ p.idade }} anos | CPF: {{ p.cpf or 'Não informado' }} | Tel: {{ p.telefone or '-' }}</span>
             </div>
             <div>
-                <span class="badge {% if p.urgencia == 'Sim' %}badge-sim{% else %}badge-nao{% endif %}">Urgência: {{ p.urgencia or 'Não' }}</span>
                 <span class="badge {% if p.pendencia_exame == 'Sim' %}badge-sim{% else %}badge-nao{% endif %}">Exame Pendente: {{ p.pendencia_exame or 'Não' }}</span>
                 <span class="badge {% if p.retorno_pendente == 'Sim' %}badge-sim{% else %}badge-nao{% endif %}">Retorno: {{ p.retorno_pendente or 'Não' }}</span>
             </div>
         </div>
 
-        <p style="font-size: 13px; background: white; padding: 10px; border-radius: 6px; border: 1px solid #eee; white-space: pre-line; margin: 12px 0;"><strong>Histórico / Evolução Clínica:</strong><br>{{ p.observacoes or 'Nenhuma anotação registrada.' }}</p>
+        <p style="font-size: 13px; background: white; padding: 10px; border-radius: 6px; border: 1px solid #eee; white-space: pre-line; margin: 12px 0;"><strong>Histórico / Evolução:</strong><br>{{ p.observacoes or 'Nenhuma anotação registrada.' }}</p>
 
+        {% if autorizado_global %}
         <form method="POST" class="grid-form" style="align-items: end;">
             <input type="hidden" name="paciente_id" value="{{ p.id }}">
             <div>
-                <label>Nova Evolução / Conduta Médica</label>
-                <input type="text" name="nova_evolucao" placeholder="Adicionar nova observação ao prontuário...">
+                <label>Nome Completo</label>
+                <input type="text" name="nome" value="{{ p.nome }}" required>
+            </div>
+            <div>
+                <label>Idade</label>
+                <input type="number" name="idade" value="{{ p.idade }}" required>
+            </div>
+            <div>
+                <label>Telefone</label>
+                <input type="text" name="telefone" value="{{ p.telefone or '' }}">
+            </div>
+            <div>
+                <label>CPF</label>
+                <input type="text" name="cpf" value="{{ p.cpf or '' }}">
+            </div>
+            <div>
+                <label>Adicionar Anotação / Evolução</label>
+                <input type="text" name="nova_evolucao" placeholder="Nova observação...">
             </div>
             <div>
                 <label>Risco Cirúrgico</label>
@@ -48,9 +72,14 @@
                 </select>
             </div>
             <div>
-                <button type="submit" class="btn-small" style="width: 100%; padding: 10px;">Atualizar Ficha</button>
+                <button type="submit" class="btn-small" style="width: 100%; padding: 10px;">Salvar Alterações</button>
             </div>
         </form>
+
+        <form method="POST" action="{{ url_for('excluir_paciente', paciente_id=p.id) }}" style="margin-top: 10px;" onsubmit="return confirm('Tem certeza que deseja excluir este paciente?');">
+            <button type="submit" class="btn-danger">🗑️ Excluir Paciente</button>
+        </form>
+        {% endif %}
     </div>
     {% else %}
         <p>Nenhum paciente encontrado.</p>
